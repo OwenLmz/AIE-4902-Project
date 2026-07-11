@@ -49,6 +49,34 @@ python3 -m src.main --mock
 
 ## 4. 启动网站
 
+期末版推荐先启动 FastAPI：
+
+```bash
+python3 run_api.py
+```
+
+检查 API：
+
+```bash
+curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8000/api/floor/3/seats
+curl http://127.0.0.1:8000/api/crowding
+```
+
+让 Streamlit 使用 API 数据源：
+
+```bash
+export DASHBOARD_DATA_SOURCE=api
+export DASHBOARD_API_BASE_URL=http://127.0.0.1:8000
+```
+
+Windows PowerShell 使用：
+
+```powershell
+$env:DASHBOARD_DATA_SOURCE="api"
+$env:DASHBOARD_API_BASE_URL="http://127.0.0.1:8000"
+```
+
 推荐使用以下命令启动 Streamlit：
 
 ```bash

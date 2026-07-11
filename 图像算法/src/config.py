@@ -55,11 +55,17 @@ def _coerce_numbers(config: dict[str, Any]) -> dict[str, Any]:
     mysql["port"] = int(mysql.get("port", 3306))
     redis["port"] = int(redis.get("port", 6379))
     redis["db"] = int(redis.get("db", 0))
-    runtime["image_size"] = int(runtime.get("image_size", 640))
+    runtime["image_size"] = int(runtime.get("image_size", 960))
     runtime["sample_interval_min"] = int(runtime.get("sample_interval_min", 30))
+    runtime["sample_interval_sec"] = float(runtime.get("sample_interval_sec", 30))
     runtime["suspect_threshold_min"] = int(runtime.get("suspect_threshold_min", 20))
     runtime["redis_ttl_sec"] = int(runtime.get("redis_ttl_sec", 120))
+    runtime["empty_confirmations"] = int(runtime.get("empty_confirmations", 2))
+    runtime["rtsp_reconnect_attempts"] = int(runtime.get("rtsp_reconnect_attempts", 5))
+    runtime["rtsp_reconnect_delay_sec"] = float(runtime.get("rtsp_reconnect_delay_sec", 3.0))
     runtime["confidence"] = float(runtime.get("confidence", 0.25))
+    runtime["person_confidence"] = float(runtime.get("person_confidence", runtime["confidence"]))
+    runtime["object_confidence"] = float(runtime.get("object_confidence", runtime["confidence"]))
     config["mysql"] = mysql
     config["redis"] = redis
     config["runtime"] = runtime
@@ -89,4 +95,3 @@ def load_config(config_path: str | Path | None = None) -> dict[str, Any]:
     config = _coerce_numbers(config)
     config["project_root"] = str(root)
     return config
-

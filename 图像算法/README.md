@@ -1,16 +1,64 @@
 # Smart Campus 图像算法模块
 
-这是期中演示版图像算法模块。它负责把本地图片中的 YOLO 检测结果转换成座位状态，并写入 Redis 与 MySQL，供后端和前端读取。
+这是期末最终版图像算法模块。它把图片、视频或 RTSP 监控流中的 YOLO 检测结果转换成座位状态，并写入 Redis、MySQL 和本地 CSV，供 API 与前端读取。
 
 ## 交付内容
 
-- CPU 运行 YOLOv8n。
+- 本地 CPU 或服务器 GPU 运行 YOLOv8n/自定义微调模型。
+- 支持单图、图片目录、MP4/MOV 视频与 RTSP 输入。
 - 从 MySQL `seat_config` 读取座位 ROI。
 - 对 `images/` 下图片识别 `person` 和常见占座物品。
 - 生成 `has_person`, `has_object`, `status`, `suspect_duration`。
 - 写入 Redis `seat:{seat_id}`，TTL 为 120 秒。
 - 批量插入 MySQL `seat_status_log`。
 - 同步生成 `outputs/latest_seat_status.csv`，方便演示检查。
+- 提供数据准备、预标注、校验、训练与评估脚本。
+
+## 期末版快速运行
+
+图片或目录：
+
+```powershell
+..\.image_algo_venv\Scripts\python.exe main.py --source images --camera-id CAM-3A --dry-run --skip-mysql --skip-redis --save-annotated
+```
+
+视频演示（每秒采样一帧，最多处理 30 帧）：
+
+```powershell
+..\.image_algo_venv\Scripts\python.exe main.py --source demo.mp4 --camera-id CAM-3A --sample-interval-sec 1 --max-frames 30 --dry-run --skip-mysql --skip-redis --save-annotated
+```
+
+真实 RTSP 默认每 30 秒采样：
+
+```powershell
+..\.image_algo_venv\Scripts\python.exe main.py --source "rtsp://user:password@host/stream" --camera-id CAM-3A
+```
+
+`suspect_duration` 根据 `object_only_since` 与真实时间差计算，不再按处理帧数机械累加。
+
+## 训练工具
+
+数据处理顺序固定为：
+
+```bash
+python scripts/prepare_dataset.py --archive training_data.zip
+python scripts/auto_label.py --dataset datasets/seat_final --device 0
+python scripts/validate_dataset.py --dataset datasets/seat_final
+python scripts/train_model.py --data datasets/seat_final/data.yaml --image-size 640 --device 0
+python scripts/evaluate_model.py --model runs/seat_final/yolov8n_640_stage2/weights/best.pt --device 0
+```
+
+自动预标注不是人工真值。正式汇报前必须完整复核验证集和测试集。
+
+## ROI 标定
+
+从固定摄像头视频截取一张代表帧，然后按座位编号依次框选：
+
+```powershell
+..\.image_algo_venv\Scripts\python.exe scripts\calibrate_rois.py --image camera_frame.jpg --camera-id CAM-3A --floor 3 --zone A --seat-ids F3-A01,F3-A02,F3-A03,F3-A04
+```
+
+脚本生成可导入 MySQL 的 `outputs/seat_config_rois.sql` 和标定预览图。每个物理座位只对应一个完整 ROI。
 
 ## 1. 环境安装
 
@@ -87,8 +135,11 @@ D:\AIE4902\图像算法\images
 ```text
 outputs\web_samples\latest_seat_status.csv
 outputs\web_samples\latest_detections.json
+outputs\web_samples\latest_raw_detections.json
 outputs\web_samples\annotated
 ```
+
+`latest_detections.json` 和标注图只保留通过业务类别及阈值过滤的人员/占座物品框；`latest_raw_detections.json` 保留 YOLO 全部原始检测，仅用于调试。
 
 ## 5. 输出字段
 
@@ -105,11 +156,14 @@ outputs/latest_seat_status.csv
 | `seat_id` | 座位编号 |
 | `floor` | 楼层 |
 | `zone` | 区域 |
+| `camera_id` | 摄像头编号 |
+| `roi_x1, roi_y1, roi_x2, roi_y2` | 完整座位 ROI |
 | `detected_at` | 检测时间 |
 | `has_person` | 是否有人，0/1 |
 | `has_object` | 是否有物，0/1 |
 | `status` | `free`, `occupied`, `suspected`, `unavailable` |
 | `suspect_duration` | 疑似占座累计分钟 |
+| `image_name` | 输入帧名称或视频时间点 |
 
 Redis 字段：
 
@@ -118,18 +172,22 @@ Redis 字段：
   "status": "suspected",
   "has_person": "0",
   "has_object": "1",
-  "suspect_min": "30",
+  "suspect_duration": "30",
+  "object_only_since": "2025-04-01 08:30:00",
   "floor": "3",
   "zone": "A",
-  "updated_at": "2025-04-01 09:00:00"
+  "camera_id": "CAM-3A",
+  "detected_at": "2025-04-01 09:00:00"
 }
 ```
+
+过渡期还会双写 `suspect_min` 和 `updated_at`，供旧前端兼容。
 
 ## 6. 状态判断规则
 
 - 有人：`occupied`，`suspect_duration = 0`。
-- 无人有物：读取 Redis 上一次 `suspect_min`，加 30 分钟；累计达到 20 分钟后为 `suspected`。
-- 无人无物：`free`，`suspect_duration = 0`。
+- 无人有物：保存 `object_only_since`，使用真实时间差计算 `suspect_duration`；达到 20 分钟后为 `suspected`。
+- 无人无物：初始状态立即为 `free`；从占用状态恢复时连续两帧为空才释放。
 - 座位未启用：`unavailable`。
 
 ## 7. 常见问题
@@ -150,3 +208,9 @@ Redis 字段：
 ```text
 images\school_test\SCHOOL-01_suspected_bag_bottle.jpg
 ```
+
+## 9. 最终模型选择
+
+正式运行链路使用 `models/yolov8n.pt`，默认输入尺寸为 `960`，人员阈值为 `0.40`，物品阈值为 `0.25`。`setup.ps1` 会自动下载该模型。
+
+服务器已训练 640 和 960 两个二分类微调模型，但它们在同阈值对比中没有达到预设的 5 个百分点提升条件，并且在学校书包图上产生了额外的人员误检，因此只作为实验结果保留，不作为默认模型。详细指标、SHA256 和限制见 [evaluation/FINAL_TRAINING_REPORT.md](evaluation/FINAL_TRAINING_REPORT.md)。

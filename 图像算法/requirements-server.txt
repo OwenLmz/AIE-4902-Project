@@ -1,0 +1,14 @@
+# Install this file first, then install Ultralytics with --no-deps.
+# The server already provides CUDA-enabled torch and torchvision builds.
+opencv-python-headless==4.10.0.84
+numpy==1.24.4
+Pillow>=10.0.0
+PyYAML>=6.0.0
+redis>=5.0.0
+pymysql>=1.1.0
+python-dotenv>=1.0.0
+requests>=2.23.0
+matplotlib>=3.3.0
+psutil>=5.8.0
+polars>=0.20.0,<2.0.0
+protobuf==3.20.3

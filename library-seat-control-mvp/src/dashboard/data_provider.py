@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import os
+import urllib.error
+import urllib.request
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -53,6 +55,17 @@ def _read_json(path: Path) -> tuple[Any | None, str | None]:
             return json.load(f), None
     except json.JSONDecodeError:
         return None, "invalid_json"
+
+
+def _read_api_json(url: str, timeout: float = 3.0) -> tuple[Any | None, str | None]:
+    try:
+        request = urllib.request.Request(url, headers={"Accept": "application/json"})
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return json.loads(response.read().decode("utf-8")), None
+    except urllib.error.HTTPError as exc:
+        return None, f"api_http_{exc.code}"
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        return None, "api_unavailable"
 
 
 def _to_int(value: Any) -> int | None:
@@ -338,6 +351,49 @@ def load_dashboard_data(
 ) -> dict[str, Any]:
     result = _empty_result()
     source = (data_source or os.getenv("DASHBOARD_DATA_SOURCE") or "json").strip().lower()
+    if source == "api":
+        result["data_source"] = "api"
+        result["crowd"]["data_source"] = "api"
+        base_url = os.getenv("DASHBOARD_API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+        floor_values = os.getenv("DASHBOARD_FLOORS", "1,2,3,4,5")
+        floors = [value.strip() for value in floor_values.split(",") if value.strip().isdigit()]
+        seat_rows: list[dict[str, Any]] = []
+        seat_errors = []
+        for floor in floors:
+            payload, error = _read_api_json(f"{base_url}/api/floor/{floor}/seats")
+            if error:
+                seat_errors.append(error)
+                continue
+            rows = payload.get("seats") if isinstance(payload, dict) else None
+            if isinstance(rows, list):
+                seat_rows.extend(row for row in rows if isinstance(row, dict))
+
+        if seat_rows:
+            detected_values = [row.get("detected_at") for row in seat_rows if row.get("detected_at")]
+            seat_payload = {
+                "seats": seat_rows,
+                "detected_at": max(detected_values, key=lambda value: _parse_timestamp(value) or datetime.min) if detected_values else None,
+            }
+            seats, seat_error, layout_error = normalize_seats(seat_payload, [], result["warnings"])
+            result["seats"] = seats
+            result["seat_updated_at"] = seat_payload["detected_at"]
+            result["errors"]["seat"] = seat_error
+            result["errors"]["layout"] = layout_error
+            result["layout_groups"] = group_seats_by_layout(seats)
+        else:
+            result["errors"]["seat"] = seat_errors[0] if seat_errors else "empty_seats"
+
+        crowd_payload, crowd_error = _read_api_json(f"{base_url}/api/crowding")
+        if crowd_error:
+            result["errors"]["crowd"] = crowd_error
+        else:
+            crowd, crowd_data_error = calculate_crowd_status(crowd_payload, result["warnings"])
+            crowd["data_source"] = "api"
+            result["crowd"] = crowd
+            result["crowd_updated_at"] = crowd_payload.get("recorded_at") if isinstance(crowd_payload, dict) else None
+            result["errors"]["crowd"] = crowd_data_error
+        return result
+
     if source == "csv":
         result["data_source"] = "csv"
         result["crowd"]["data_source"] = "csv"

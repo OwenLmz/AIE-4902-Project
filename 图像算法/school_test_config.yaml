@@ -5,9 +5,11 @@ paths:
 
 runtime:
   device: cpu
-  image_size: 640
+  image_size: 960
   confidence: 0.20
-  sample_interval_min: 30
+  person_confidence: 0.40
+  object_confidence: 0.25
+  sample_interval_sec: 30
   suspect_threshold_min: 20
   redis_ttl_sec: 120
 
@@ -25,6 +27,7 @@ model:
     - bottle
     - cup
     - umbrella
+    - seat_object
 
 roi:
   overlap_threshold: 0.30
@@ -48,9 +51,8 @@ fallback_seats:
     floor: 3
     zone: SCHOOL
     camera_id: SCHOOL-01
-    roi_x1: 900
-    roi_y1: 1600
-    roi_x2: 1450
-    roi_y2: 2300
+    roi_x1: 350
+    roi_y1: 1000
+    roi_x2: 2150
+    roi_y2: 3750
     is_active: 1
-

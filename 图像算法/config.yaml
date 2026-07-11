@@ -5,11 +5,16 @@ paths:
 
 runtime:
   device: cpu
-  image_size: 640
+  image_size: 960
   confidence: 0.25
-  sample_interval_min: 30
+  person_confidence: 0.40
+  object_confidence: 0.25
+  sample_interval_sec: 30
   suspect_threshold_min: 20
   redis_ttl_sec: 120
+  empty_confirmations: 2
+  rtsp_reconnect_attempts: 5
+  rtsp_reconnect_delay_sec: 3
 
 model:
   auto_download: true
@@ -25,6 +30,7 @@ model:
     - bottle
     - cup
     - umbrella
+    - seat_object
 
 roi:
   overlap_threshold: 0.30
@@ -80,4 +86,3 @@ fallback_seats:
     roi_x2: 450
     roi_y2: 330
     is_active: 1
-

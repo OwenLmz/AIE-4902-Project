@@ -1,19 +1,23 @@
-# 智慧校园图书馆智能位控系统 MVP
+# 智慧校园图书馆智能位控系统 Final
 
-这是一个面向课程 / 中期验收的图书馆智能座位管理 MVP。项目重点不是训练模型，而是跑通完整数据链路：
+这是课程期末版图书馆智能座位管理系统，提供图像算法、实时状态存储、API 和 Streamlit 展示的完整数据链路：
 
-图像或 mock 检测结果 -> 座位映射 -> 座位状态机 -> 人流统计 -> Streamlit Dashboard。
+图片/视频/RTSP -> YOLO -> 座位 ROI -> 时间状态机 -> Redis/MySQL -> FastAPI -> Streamlit Dashboard。
 
-## 当前 MVP 功能
+## 期末版新增
+
+- 视频与 RTSP 监控输入、30 秒可配置抽帧和断线重连。
+- 基于真实时间的疑似占座计时，不按推理次数机械累加。
+- Redis 正式字段与旧字段双写，MySQL 与 CSV 使用统一接口。
+- FastAPI REST 接口、Redis WebSocket 推送及数据库降级读取。
+- Streamlit API/CSV/JSON 三种数据源模式。
+- 数据抽帧、预标注、校验、GPU 微调和座位级评估工具。
+
+## 最终版功能
 
 - YOLOv8 / mock 目标检测：识别 `person` 与书包、电脑、书本、水杯等物品。
 - 座位映射：用 `seat_id + polygon` 将检测结果映射到具体座位。
-- 座位状态机：
-  - `FREE`：空闲；
-  - `OCCUPIED`：使用中；
-  - `POSSIBLY_OCCUPIED`：有物无人，暂不可用；
-  - `SUSPICIOUS`：疑似占座；
-  - `UNAVAILABLE`：不可用。
+- 座位状态机：`free`、`occupied`、`suspected`、`unavailable`。
 - 人流统计 baseline：基于模拟闸机数据输出馆内人数和拥挤等级。
 - 学生视图：
   - 数据来源与更新时间；
@@ -28,7 +32,7 @@
   - Polygon 高亮定位；
   - 异常座位详情。
 
-当前管理员视图只做查看与定位，不实现确认占座、标记误判、暂不处理、操作日志或假处理状态。
+当前 Streamlit 管理员视图只做查看与定位；真实写操作通过 FastAPI 的管理员与申诉接口写入 MySQL，并同步 Redis，不生成前端假处理状态。
 
 ## 技术栈
 
@@ -40,6 +44,8 @@
 - JSON / CSV
 - unittest
 
+最终字段、Redis、MySQL 与 API 契约见 `docs/FINAL_DATA_CONTRACT.md`。
+
 ## 项目结构
 
 ```text
@@ -48,7 +54,7 @@ src/
   seat_mapping/     # seat_id + polygon 映射
   state_machine/    # 座位状态机
   data/             # 示例座位与模拟闸机数据
-  api/              # 预留 API 目录
+  api/              # FastAPI 路由、MySQL/Redis/CSV 数据服务
   dashboard/        # Streamlit Dashboard
   utils/            # IO 与人流统计工具
 
@@ -95,11 +101,22 @@ python3 -m src.main --mock
 python3 -m unittest discover
 ```
 
-当前验收结果：
+具体测试数量以命令输出为准；图像算法测试位于相邻的 `../图像算法/tests/`。
+
+## 如何启动 FastAPI
+
+先复制 `.env.example` 为 `.env` 并填写 MySQL 密码，然后运行：
+
+```bash
+python -m pip install -r requirements-api.txt
+python run_api.py
+```
+
+健康检查与接口文档：
 
 ```text
-Ran 50 tests in 0.001s
-OK
+http://127.0.0.1:8000/health
+http://127.0.0.1:8000/docs
 ```
 
 ## 如何启动 Streamlit Dashboard
@@ -107,6 +124,8 @@ OK
 ```bash
 streamlit run src/dashboard/app.py
 ```
+
+设置 `DASHBOARD_DATA_SOURCE=api` 时，Dashboard 从 FastAPI 读取数据；`csv` 和 `json` 模式保留为离线演示降级方案。
 
 打开本地页面后，可以查看：
 
@@ -171,11 +190,9 @@ curl -I http://localhost:8501
 
 ## 当前 limitations
 
-- 当前主要使用 mock 数据，不代表真实图书馆生产数据。
-- 未接入真实摄像头、真实闸机和真实 API。
-- 未实现管理员操作闭环。
+- 学校尚未提供生产 RTSP 地址和真实闸机接口，演示使用本地视频和模拟闸机数据。
+- 自动预标注必须经过人工复核后才能作为正式测试真值。
 - 未实现权限系统。
-- 未训练自定义模型。
 - 未做生产级部署、高并发或安全审计。
 
 ## Midterm evidence

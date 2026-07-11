@@ -4,6 +4,7 @@ import html
 import time
 
 import streamlit as st
+from dotenv import load_dotenv
 
 from src.dashboard import components
 from src.dashboard.data_provider import load_dashboard_data
@@ -11,6 +12,7 @@ from src.dashboard.i18n import LANGUAGE_OPTIONS, current_language, language_from
 
 
 def main() -> None:
+    load_dotenv()
     language = current_language()
     st.set_page_config(
         page_title=t("app.page_title", language),

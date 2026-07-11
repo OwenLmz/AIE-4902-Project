@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 import urllib.request
 from pathlib import Path
@@ -8,6 +9,7 @@ from .types import Detection
 
 
 YOLOV8N_URL = "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt"
+os.environ.setdefault("YOLO_CONFIG_DIR", str(Path(__file__).resolve().parents[1] / ".ultralytics"))
 
 
 class DetectorError(RuntimeError):
@@ -79,8 +81,14 @@ class YoloDetector:
         self.device = device
 
     def detect(self, image_path: str | Path) -> list[Detection]:
+        return self._predict(str(image_path))
+
+    def detect_frame(self, frame) -> list[Detection]:
+        return self._predict(frame)
+
+    def _predict(self, source) -> list[Detection]:
         result = self.model.predict(
-            source=str(image_path),
+            source=source,
             imgsz=self.image_size,
             conf=self.confidence,
             device=self.device,
@@ -107,4 +115,3 @@ class YoloDetector:
                 )
             )
         return detections
-

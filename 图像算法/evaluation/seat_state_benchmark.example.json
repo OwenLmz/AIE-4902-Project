@@ -1,0 +1,17 @@
+[
+  {
+    "image": "test_scene.jpg",
+    "roi": [100, 100, 400, 500],
+    "expected": "free"
+  },
+  {
+    "image": "test_scene.jpg",
+    "roi": [420, 100, 720, 500],
+    "expected": "occupied"
+  },
+  {
+    "image": "test_scene.jpg",
+    "roi": [740, 100, 1040, 500],
+    "expected": "suspected"
+  }
+]

@@ -54,7 +54,7 @@ CREATE TABLE seat_status_log (
     INDEX idx_floor_time  (floor, detected_at),      -- 按楼层聚合
     INDEX idx_status      (status, detected_at)      -- 快速找疑似占座记录
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-  COMMENT='座位状态历史日志（每30分钟写入一次，读请求走Redis缓存）';
+  COMMENT='座位状态历史日志（按图像算法采样配置写入，读请求走Redis缓存）';
 
 
 -- ============================================================
@@ -68,6 +68,7 @@ CREATE TABLE gate_log (
     enter_count      SMALLINT    NOT NULL DEFAULT 0       COMMENT '本时段进馆人数',
     exit_count       SMALLINT    NOT NULL DEFAULT 0       COMMENT '本时段出馆人数',
     total_in_library SMALLINT    NOT NULL DEFAULT 0       COMMENT '当前馆内总人数（滚动计算：上次人数+进馆-出馆）',
+    capacity         SMALLINT    NOT NULL DEFAULT 220     COMMENT '图书馆总容量，前端展示 total_in_library/capacity',
     crowding_level   VARCHAR(10) NOT NULL                 COMMENT '拥挤等级：low=低 / medium=中 / high=高 / full=满载预警',
     is_exam_week     TINYINT(1)  NOT NULL DEFAULT 0       COMMENT '是否考试周：1=是，0=否（供预测模型使用）',
     day_of_week      TINYINT     NOT NULL                 COMMENT '星期几：1=周一，7=周日（供预测模型使用）',
@@ -166,13 +167,13 @@ INSERT INTO users (student_id, name, role) VALUES
 ('SCHOOL-MGR', '图书馆主任', 'manager');
 
 -- 插入闸机数据示例（工作日早上，模拟人数爬升）
-INSERT INTO gate_log (recorded_at, enter_count, exit_count, total_in_library, crowding_level, is_exam_week, day_of_week, hour_of_day) VALUES
-('2025-06-16 08:00:00',  15,  2,   13, 'low',    0, 1, 8),
-('2025-06-16 08:30:00',  42,  5,   50, 'low',    0, 1, 8),
-('2025-06-16 09:00:00',  88, 12,  126, 'low',    0, 1, 9),
-('2025-06-16 19:00:00', 210, 45,  680, 'high',   0, 1, 19),
-('2025-06-16 20:00:00', 120, 90,  710, 'high',   0, 1, 20),
-('2025-06-16 21:30:00',  30, 180, 412, 'medium', 0, 1, 21);
+INSERT INTO gate_log (recorded_at, enter_count, exit_count, total_in_library, capacity, crowding_level, is_exam_week, day_of_week, hour_of_day) VALUES
+('2025-06-16 08:00:00',  15,  2,   13, 220, 'low',    0, 1, 8),
+('2025-06-16 08:30:00',  42,  5,   50, 220, 'low',    0, 1, 8),
+('2025-06-16 09:00:00',  88, 12,  126, 220, 'medium', 0, 1, 9),
+('2025-06-16 19:00:00',  60, 25,  171, 220, 'high',   0, 1, 19),
+('2025-06-16 20:00:00',  20, 30,  161, 220, 'high',   0, 1, 20),
+('2025-06-16 21:30:00',  10, 70,  101, 220, 'medium', 0, 1, 21);
 
 -- 插入座位状态示例（F3-A01 疑似占座 22 分钟）
 INSERT INTO seat_status_log (seat_id, floor, zone, detected_at, has_person, has_object, status, suspect_duration) VALUES

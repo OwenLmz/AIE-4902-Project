@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from src.dashboard.data_provider import (
     abnormal_seats,
@@ -150,6 +151,36 @@ class DashboardDataProviderTest(unittest.TestCase):
         self.assertEqual(data["errors"]["crowd"], "invalid_capacity")
         self.assertEqual(data["crowd"]["total_in_library"], 125)
         self.assertIsNone(data["crowd"]["capacity"])
+
+    def test_api_data_source_uses_merged_backend_fields(self) -> None:
+        def fake_api(url: str, timeout: float = 3.0):
+            if url.endswith("/api/crowding"):
+                return {
+                    "recorded_at": "2026-07-11 10:00:00",
+                    "total_in_library": 171,
+                    "capacity": 220,
+                    "crowding_level": "high",
+                    "history": [],
+                    "forecast_30m": None,
+                }, None
+            if url.endswith("/api/floor/3/seats"):
+                return {"seats": [{
+                    "seat_id": "F3-A01", "floor": 3, "zone": "A", "camera_id": "CAM-3A",
+                    "roi_x1": 10, "roi_y1": 20, "roi_x2": 110, "roi_y2": 120,
+                    "status": "suspected", "has_person": False, "has_object": True,
+                    "suspect_duration": 25, "detected_at": "2026-07-11 10:00:00",
+                }]}, None
+            return {"seats": []}, None
+
+        with patch("src.dashboard.data_provider._read_api_json", side_effect=fake_api), patch.dict(
+            "os.environ", {"DASHBOARD_FLOORS": "3", "DASHBOARD_API_BASE_URL": "http://api"}
+        ):
+            data = load_dashboard_data(data_source="api")
+
+        self.assertEqual(data["data_source"], "api")
+        self.assertEqual(data["seats"][0]["camera_id"], "CAM-3A")
+        self.assertEqual(data["seats"][0]["suspect_duration"], 25)
+        self.assertEqual(data["crowd"]["capacity"], 220)
 
     def test_crowding_level_boundaries(self) -> None:
         cases = [
