@@ -14,6 +14,9 @@ IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 VIDEO_EXTENSIONS = {".mp4", ".mov", ".avi", ".mkv", ".m4v"}
 SEED = 4902
 
+# Match the original folder name for video slices without renaming release assets.
+LEGACY_VIDEO_SLICE_FOLDER = "\u89c6\u9891\u5207\u7247"
+
 
 @dataclass(frozen=True)
 class Asset:
@@ -52,7 +55,7 @@ def extract_archive(archive: Path, work_dir: Path) -> tuple[list[Asset], list[Pa
             if suffix not in IMAGE_EXTENSIONS | VIDEO_EXTENSIONS:
                 continue
 
-            category = "synthetic" if "/AI " in fixed else "video_slice" if "视频切片" in fixed else "real"
+            category = "synthetic" if "/AI " in fixed else "video_slice" if LEGACY_VIDEO_SLICE_FOLDER in fixed else "real"
             output = extracted / f"{index:04d}_{_safe_stem(Path(fixed).stem)}{suffix}"
             with bundle.open(info) as source, output.open("wb") as target:
                 shutil.copyfileobj(source, target)

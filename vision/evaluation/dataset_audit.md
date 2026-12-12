@@ -2,7 +2,7 @@
 
 ## Source archive
 
-- Local filename: `训练数据.zip`
+- Public release asset: `training_data.zip`
 - Size: 242,340,118 bytes
 - SHA256: `ECD313D39D947876733DF7DBB5940E99D2391D04FAAC3FD0A0F8329108021A9D`
 - The archive is intentionally excluded from Git.

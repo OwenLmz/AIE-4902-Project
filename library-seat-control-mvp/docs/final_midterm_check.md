@@ -1,47 +1,47 @@
 # Final Midterm Check
 
-日期：2026-06-26
+Date: 2026-06-26
 
-本检查用于冻结中期提交前的运行状态。本阶段未开发新功能，未修改业务代码，未修改 `output/`、`src/data/`、AI 状态机或数据库结构。
+This check is used to freeze the operational status of midterm before submission. No new functionality has been developed at this stage, no business code has been changed, no changes have been made to `output/`, `src/data/`, AI status machine or database structure.
 
-## 1. 单元测试
+## 1. Unit Test
 
-运行命令：
+Run command:
 
 ```bash
 python3 -m unittest discover
 ```
 
-结果：
+Results:
 
 ```text
 Ran 50 tests in 0.004s
 OK
 ```
 
-结论：通过。
+Conclusion: adopted.
 
-## 2. 编译检查
+## 2. Compiler check
 
-运行命令：
+Run command:
 
 ```bash
 python3 -m py_compile src/dashboard/app.py src/dashboard/data_provider.py src/dashboard/components.py src/dashboard/styles.py src/dashboard/seat_layout.py
 ```
 
-结果：无错误输出。
+Result: No error output.
 
-结论：通过。
+Conclusion: adopted.
 
-## 3. Streamlit 健康检查
+## 3. Streamlit Health Examination
 
-运行命令：
+Run command:
 
 ```bash
 curl -I http://localhost:8501
 ```
 
-结果摘要：
+Summary of results:
 
 ```text
 HTTP/1.1 200 OK
@@ -49,13 +49,13 @@ server: uvicorn
 content-type: text/html; charset=utf-8
 ```
 
-结论：当前本地 Streamlit 服务可访问。
+Conclusion: The current local Streadlit service is accessible.
 
-## 4. 截图与录屏状态
+## 4. Screenshot & Record Status
 
-当前未自动生成截图或录屏，也未伪造截图。
+There is currently no automatic creation of a screenshot or video, nor is there any forgery of a screenshot.
 
-待人工补充：
+To be supplemented by manual:
 
 - `docs/evidence/screenshots/student_summary.png`
 - `docs/evidence/screenshots/student_area_overview.png`
@@ -67,14 +67,14 @@ content-type: text/html; charset=utf-8
 - `docs/evidence/screenshots/admin_anomaly_detail.png`
 - `docs/evidence/dashboard_walkthrough.mp4`
 
-操作清单见：
+The list of operations is as follows:
 
 - `docs/evidence/manual_capture_checklist.md`
 
-## 5. 提交前提醒
+## 5. Synchronising folder
 
-- 不要提交 `output/`。
-- 不要提交原始视频、真实摄像头图像、真实闸机记录、个人数据、密钥或模型权重。
-- 不要执行 `git add .`。
-- 贡献表需要团队人工确认后再进入正式报告。
-- 当前 Dashboard 使用 mock / 示例数据，不应描述为已接入学校真实系统。
+- Do not submit `output/`.
+- Do not submit raw video, real video images, real entries records, personal data, keys or model weights.
+- Do not execute `git add.`.
+- The contribution form requires team communication before entering the official report.
+- The current Dashboard uses mock/ example data and should not be described as having access to a real school system.

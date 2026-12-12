@@ -7,7 +7,7 @@ from streamlit.runtime.scriptrunner import get_script_run_ctx
 
 LANGUAGE_OPTIONS = {"中": "zh", "EN": "en"}
 LANGUAGE_LABELS = {"zh": "中", "en": "EN"}
-DEFAULT_LANGUAGE = "zh"
+DEFAULT_LANGUAGE = "en"
 
 
 TRANSLATIONS: dict[str, dict[str, str]] = {

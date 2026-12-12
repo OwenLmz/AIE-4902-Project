@@ -5,9 +5,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-DEFAULT_IMAGE_SEAT_STATUS_CSV = Path("../图像算法/outputs/latest_seat_status.csv")
-DEFAULT_DATA_SEAT_STATUS_CSV = Path("../数据建设/Data Generator/output/seat_status_simulation.csv")
-DEFAULT_CROWD_STATUS_CSV = Path("../数据建设/Data Generator/output/gate_log_simulation.csv")
+DEFAULT_IMAGE_SEAT_STATUS_CSV = Path("../vision/outputs/latest_seat_status.csv")
+DEFAULT_DATA_SEAT_STATUS_CSV = Path("../data-engineering/data-generator/output/seat_status_simulation.csv")
+DEFAULT_CROWD_STATUS_CSV = Path("../data-engineering/data-generator/output/gate_log_simulation.csv")
 
 
 def _parse_timestamp(value: Any) -> datetime:

@@ -1,61 +1,61 @@
-# 图书馆智能位控系统操作手册
+# Library Seat Management System Operations Manual
 
-本手册用于记录本地启动网站、检查服务、运行测试和准备演示的常用命令。当前项目是课程 MVP 原型，前端基于 Python / Streamlit，不迁移到 Java、SpringBoot 或 Vue。
+This guide lists local setup, service checks, tests, and demonstration steps for the course prototype. The dashboard uses Python and Streamlit. See the [application README](../README.md) for the minimal offline demo.
 
-## 1. 进入项目目录
+## 1. Enter Project Directory
 
 ```bash
-cd "/Users/zzzzk/Desktop/AIE 智慧校园"
+cd library-seat-control-mvp
 ```
 
-后续命令默认都在项目根目录下执行。
+Follow-up commands are performed by default under the project root directory.
 
-## 2. 安装依赖
+## 2. Install dependencies
 
-如果是第一次运行，先安装 Python 依赖：
+On your first run, install the Python dependencies:
 
 ```bash
 python3 -m pip install -r requirements.txt
 ```
 
-当前主要依赖包括：
+The main current dependencies include:
 
 - Streamlit
 - pandas
 - OpenCV
 - Ultralytics YOLOv8
 
-## 3. 准备 Dashboard 数据
+## 3. Prepare Dashboard data
 
-Dashboard 默认读取：
+Dashboard read by default:
 
 - `output/seat_status.json`
 - `output/crowd_status.json`
 
-如果这两个文件已经存在，可以直接启动网站。
+If these two documents already exist, the website can be launched directly.
 
-如需重新生成 mock 数据，可以运行：
+To regenerate mock data, run:
 
 ```bash
 python3 -m src.main --mock
 ```
 
-注意：
+Note:
 
-- 该命令会修改 `output/*.json`。
-- 状态机会根据规则累积无人有物持续时间。
-- 测试不要依赖 `output/`，应使用 `tests/fixtures/` 或临时目录。
-- 不要把真实监控图片、视频、真实闸机记录或个人数据放入 Git。
+- This command will modify `output/*.json`.
+- The offline state machine can carry forward the length of time a seat has contained unattended belongings.
+- Tests do not depend on `output/` and should be based on `tests/fixtures/` or a temporary directory.
+- Do not put real surveillance pictures, videos, real entries records or personal data in Git.
 
-## 4. 启动网站
+## 4. Launch site
 
-期末版推荐先启动 FastAPI：
+FastAPI:
 
 ```bash
 python3 run_api.py
 ```
 
-检查 API：
+Check API:
 
 ```bash
 curl http://127.0.0.1:8000/health
@@ -63,162 +63,162 @@ curl http://127.0.0.1:8000/api/floor/3/seats
 curl http://127.0.0.1:8000/api/crowding
 ```
 
-让 Streamlit 使用 API 数据源：
+Let Streamlit use API data source:
 
 ```bash
 export DASHBOARD_DATA_SOURCE=api
 export DASHBOARD_API_BASE_URL=http://127.0.0.1:8000
 ```
 
-Windows PowerShell 使用：
+Windows PowerShell used:
 
 ```powershell
 $env:DASHBOARD_DATA_SOURCE="api"
 $env:DASHBOARD_API_BASE_URL="http://127.0.0.1:8000"
 ```
 
-推荐使用以下命令启动 Streamlit：
+Suggests the following commands to start Streamlit:
 
 ```bash
 python3 -m streamlit run src/dashboard/app.py --server.port 8501 --server.headless true --browser.gatherUsageStats false
 ```
 
-启动成功后，浏览器打开：
+After starting successfully, the browser opens:
 
 ```text
 http://localhost:8501
 ```
 
-如果只是日常本地运行，也可以使用简写：
+Abbreviation can also be used if it is only a daily local run:
 
 ```bash
 streamlit run src/dashboard/app.py
 ```
 
-## 5. 检查网站是否可访问
+## 5. Check for access to the website
 
 ```bash
 curl -I http://localhost:8501
 ```
 
-看到类似下面的结果，说明服务可访问：
+The following results are seen to illustrate the accessibility of the service:
 
 ```text
 HTTP/1.1 200 OK
 ```
 
-## 6. 重启网站
+## 6. Restart Website
 
-如果修改了前端样式但浏览器没有变化，通常需要重启 Streamlit。
+If you change the dashboard style but the browser does not change, you usually need to restart Streamlit.
 
-先查找进程：
+Search process first:
 
 ```bash
 pgrep -fl "streamlit run src/dashboard/app.py|python3 -m streamlit"
 ```
 
-停止对应进程：
+Stop the correspondence process:
 
 ```bash
 kill <PID>
 ```
 
-然后重新启动：
+And then reboot:
 
 ```bash
 python3 -m streamlit run src/dashboard/app.py --server.port 8501 --server.headless true --browser.gatherUsageStats false
 ```
 
-如果不确定是否刷新了最新样式，可以浏览器强制刷新页面。
+If you are not sure if the latest style has been refreshed, you can force the browser to refresh the page.
 
-## 7. 前端页面结构
+## 7. Dashboard Page Structure
 
-当前前端不是长下滑流式页面，而是：
+The current dashboard is not a long downstream page, but:
 
-- 右上角：学生模式 / 管理员模式切换
-- 左侧：功能导航区
-- 右侧：当前功能内容区
+- Top right corner: student mode / administrator mode switch
+- Left: functional navigation area
+- Right: Current functional content area
 
-学生模式功能：
+Student mode function:
 
-- 总览
-- 区域推荐
-- 座位地图
-- 人流趋势
+- Overview
+- Regional recommendations
+- Seat Map
+- Occupancy trends
 
-管理员模式功能：
+Administrator mode function:
 
-- 管理概览
-- 异常座位
-- 异常定位
+- Management overview
+- Anomalous seats.
+- Abnormal location.
 
-## 8. 每次修改后的必跑检查
+## 8. I'll run every change.
 
-运行单元测试：
+Run module test:
 
 ```bash
 python3 -m unittest discover
 ```
 
-运行 Python 编译检查：
+Run Python compilation check:
 
 ```bash
 python3 -m py_compile src/dashboard/app.py src/dashboard/data_provider.py src/dashboard/components.py src/dashboard/styles.py src/dashboard/seat_layout.py
 ```
 
-检查网站健康状态：
+Check the health status of the website:
 
 ```bash
 curl -I http://localhost:8501
 ```
 
-检查是否误用了 Streamlit tabs：
+Checking for misuse of Streadlit tabs:
 
 ```bash
 grep -R "st.tabs" src/dashboard || true
 ```
 
-检查是否误加管理员处理状态：
+Checks for error and administrator processing status:
 
 ```bash
 grep -R "processing_status\|action_result\|operator\|admin_note" src/dashboard tests || true
 ```
 
-检查是否误加随机数据：
+Checks if random data is wrong:
 
 ```bash
 grep -R "random\|randint\|uniform" src/dashboard tests || true
 ```
 
-## 9. 演示前检查清单
+## 9. Check list before presentation
 
-演示或截图前，确认：
+Prior to the demonstration or cut-off, confirm that:
 
-- 页面顶部显示“模拟数据 · 原型验证中”。
-- 右上角模式切换可用。
-- 左侧功能导航可切换。
-- 学生模式不展示 `has_person`、`has_object`、`unattended_minutes`。
-- 管理员模式不出现处理按钮或假处理状态。
-- 座位地图不展示原始摄像头图像。
-- 座位地图不展示 polygon 原始坐标。
-- 没有真实个人信息、学号、姓名、校园卡号。
-- `forecast_30m` 缺失时显示“预测数据暂不可用”，不要伪造预测。
+- At the top of the page, displaying 'simulated data. Prototype validation'.
+- The right upper corner mode switch is available.
+- Left function navigator is interchangeable.
+- The student mode does not show `has_person`, `has_object`, `unattended_minutes`.
+- The administrator mode does not appear on a processing button or a false processing state.
+- The seating map does not display original camera images.
+- The seat map does not show the original polygon coordinates.
+- No real personal information, school number, name, school card number.
+- `forecast_30m` Shows “projected data are not available for the time being” when missing and does not forge forecasts.
 
-## 10. 常见问题
+## 10. Common problems
 
-### 页面打不开
+### Page cannot be opened
 
-先检查 Streamlit 是否运行：
+Check first if Streamlit is running:
 
 ```bash
 curl -I http://localhost:8501
 ```
 
-如果不是 `200 OK`，重新启动网站。
+If not `200 OK`, restart the site.
 
-### 修改了样式但页面没变化
+### Changed style but the page did not change
 
-先重启 Streamlit，再刷新浏览器：
+Restart Streamlit and refresh the browser:
 
 ```bash
 pgrep -fl "streamlit run src/dashboard/app.py|python3 -m streamlit"
@@ -226,40 +226,40 @@ kill <PID>
 python3 -m streamlit run src/dashboard/app.py --server.port 8501 --server.headless true --browser.gatherUsageStats false
 ```
 
-### 座位地图没有显示
+### The seat map doesn't show.
 
-检查：
+Inspection:
 
-- `output/seat_status.json` 是否存在；
-- seat 数据是否包含 `seat_id`；
-- seat 数据是否包含合法 `polygon`；
-- 同一张图是否只使用同一个 `floor + zone + camera_id`；
-- `src/data/seats.json` 是否能补齐缺失 polygon。
+- Existence of `output/seat_status.json`;
+- Seat data contains `seat_id`;
+- Seat data contains valid `polygon`;
+- Whether only the same `floor + zone + camera_id` is used for the same graph;
+- `src/data/seats.json` Whether or not to fill the missing polygon.
 
-### 人流数据没有显示
+### occupancy data not shown
 
-检查：
+Inspection:
 
-- `output/crowd_status.json` 是否存在；
-- `capacity` 是否大于 0；
-- `current_people` 是否有效；
-- `history` 是否为空。
+- Existence of `output/crowd_status.json`;
+- `capacity` greater than 0;
+- `current_people` Validity;
+- Whether `history` is empty.
 
-### 测试失败
+### Test failed
 
-先不要继续改 UI。优先看失败用例名称，然后检查是否违反了：
+Do not change the UI for the moment. Prioritize the failure to use the example name and check whether it is in violation:
 
-- 不修改 `data_provider.py` 数据结构；
-- 不修改 `output/` 和 `src/data/`；
-- 不新增随机数据；
-- 不伪造预测；
-- 不新增管理员处理状态。
+- No changes to the `data_provider.py` data structure;
+- Do not change `output/` and `src/data/`;
+- Do not add random data;
+- (a) Not to forge predictions;
+- Do not add a new administrator processing status.
 
-## 11. 不要做的事
+## 11. Don't do anything.
 
-- 不要为了展示效果手动改 `output/` 或 `src/data/`。
-- 不要新增随机人数、随机座位状态或随机预测。
-- 不要新增管理员处理状态字段。
-- 不要展示原始摄像头图像或个人身份信息。
-- 不要迁移到 Java、SpringBoot、Vue 或 React。
-- 不要把真实视频、监控抽帧、闸机记录、密钥、模型权重提交到仓库。
+- Do not change `output/` or `src/data/` manually for the purpose of displaying effects.
+- Do not add random numbers, random seating status or random predictions.
+- Do not add a new administrator status field.
+- Do not display original camera images or personal identity information.
+- Do not move to Java, SpringBoot, Vue or React.
+- Do not submit real video, surveillance frame, entry data records, keys, model weights to the warehouse.

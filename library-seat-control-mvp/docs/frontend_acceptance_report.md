@@ -1,140 +1,140 @@
-# 前端验收报告
+# Dashboard receiving and inspection report
 
-验收日期：2026-06-26
+Date of acceptance: 2026-06-26
 
-## 1. 当前前端页面结构
+## 1. Current Dashboard Page Structure
 
-当前 Streamlit 前端入口为 `src/dashboard/app.py`。
+The current entrance to Streamlit dashboard is `src/dashboard/app.py`.
 
-- 页面标题：图书馆智能位控系统
-- 数据来源提示：模拟数据，仅用于原型验证
-- 侧边栏：5 秒自动刷新开关
-- 页面标签页：
-  - 学生视图
-  - 管理员视图
+- Page title: Library Seat Management System
+- Data source hint: simulated data, only for prototype validation
+- Sidebar: 5 seconds to automatically refresh switches
+- Page tab:
+  - Student View
+  - Administrator View
 
-页面数据统一由 `src/dashboard.data_provider.load_dashboard_data()` 读取和标准化，`app.py` 只负责页面组装。
+Page data are uniformly read and standardized by `src/dashboard.data_provider.load_dashboard_data()` and `app.py` only for page assembly.
 
-## 2. 学生视图已实现功能
+## 2. Student view enabled
 
-学生视图由 `src/dashboard/components.py` 中的 `render_student_view()` 组织，已包含：
+The student view is organized by `render_student_view()` in `src/dashboard/components.py` and contains:
 
-- 数据来源状态：显示“模拟数据，仅用于原型验证”。
-- 座位数据更新时间、人流数据更新时间、自动刷新状态。
-- 核心指标：
-  - 当前馆内人数 / 图书馆总容量；
-  - 当前空闲座位数；
-  - 当前拥挤等级；
-  - 未来 30 分钟趋势，缺失时显示“预测数据暂不可用”。
-- 楼层与区域概览：
-  - 按 `floor + zone` 聚合；
-  - 展示空闲、使用中、暂不可用、疑似占座、不可用数量；
-  - 可用率计算排除 `UNAVAILABLE`；
-  - 无有效容量时显示明确空状态，不除以 0。
-- 楼层 / 区域筛选入口：
-  - 只使用已有座位数据中的楼层和区域；
-  - 楼层变化后区域选项动态更新。
-- Polygon 座位布局图：
-  - 按 `floor + zone + camera_id` 分组；
-  - 不混合不同摄像头坐标系；
-  - 显示 `seat_id` 和状态中文名；
-  - 显示状态图例；
-  - 不展示原始摄像头图像；
-  - 不展示 polygon 原始坐标。
-- 人流趋势：
-  - 标题为“图书馆人流趋势”；
-  - 显示时间轴说明、人数单位、图例和数据时间范围；
-  - 不生成随机预测线；
-  - 没有 `forecast_30m` 时显示“未来 30 分钟预测数据暂不可用”。
-- 简单座位列表预览：
-  - 仅展示学生端可见字段；
-  - 不展示 `has_person`、`has_object`、`unattended_minutes`、模型置信度或 polygon 坐标。
+- Data Source State: Shows "simulated data " only for prototype validation.
+- Seat data update time, occupancy data update time, automatic refreshing status.
+- Core indicators:
+  - Current number of persons/total library capacity;
+  - Number of currently vacant seats;
+  - (a) Current overcrowding levels;
+  - For the future 30 minute trend, the "projected data are not available for the time being" is shown when missing.
+- Floor and regional overview:
+  - Press `floor + zone` for aggregation;
+  - Showing idle, active, temporarily unavailable, retired Seat holding, unusable quantities;
+  - (a) Excludes `UNAVAILABLE` from the calculation of the available rate;
+  - Displays a clear empty state when no effective capacity is available, not divided by zero.
+- floor / Area Filter Entry:
+  - Only floor and regions in available seating data are used;
+  - Regional options are updated dynamically with changes in floor.
+- Polygon seat layout:
+  - Grouped by `floor + zone + camera_id`;
+  - Do not mix different camera coordinates;
+  - Displays `seat_id` and status Chinese names;
+  - Displays status legends;
+  - Do not display original camera images;
+  - Do not display the original polygon coordinates.
+- ⁇   ⁇   ⁇   ⁇
+  - It is entitled “Library ocupancy trends”;
+  - (a) Show a description of the axis, the number of units, the legend and the time frame for data;
+  - Do not generate random prediction lines;
+  - There are no `forecast_30m` displays "Future 30 minutes projection data are not available for the time being".
+- Simple list preview:
+  - Show only student-end visible fields;
+  - Do not display `has_person`, `has_object`, `unattended_minutes`, model confidence or polygon coordinates.
 
-## 3. 管理员视图已实现功能
+## 3. Administrator view enabled
 
-管理员视图由 `src/dashboard/components.py` 中的 `render_admin_view()` 组织，当前是“查看与定位”基础版，已包含：
+The administrator view is organized by `render_admin_view()` in `src/dashboard/components.py` and is currently the " View and Position" base version, which contains:
 
-- 页面状态区：
-  - 标题：图书馆座位管理视图；
-  - 数据来源：模拟数据，仅用于原型验证；
-  - 座位数据更新时间或“暂无座位数据”；
-  - 自动刷新状态。
-- 管理概览：
-  - 暂不可用数量；
-  - 疑似占座数量；
-  - 当前实际座位使用率；
-  - 异常最多区域。
-- 异常座位列表：
-  - 只包含 `POSSIBLY_OCCUPIED` 和 `SUSPICIOUS`；
-  - 字段包括座位编号、楼层、区域、摄像头视角、当前状态、是否检测到人、是否检测到物品、无人有物持续时间、最后更新时间；
-  - 无异常时显示“暂无异常座位”。
-- 异常座位选择器：
-  - 管理员可选择异常座位。
-- Polygon 定位图：
-  - 按选中座位的 `floor + zone + camera_id` 过滤；
-  - 复用 `src/dashboard/seat_layout.py`；
-  - 高亮选中座位；
-  - 不展示原始摄像头图像或 polygon 坐标。
-- 异常座位详情：
-  - 座位编号；
-  - 楼层；
-  - 区域；
-  - 摄像头视角；
-  - 当前状态；
-  - 是否检测到人；
-  - 是否检测到物品；
-  - 无人有物持续时间；
-  - 最后更新时间。
+- Page status area:
+  - Title: Library seat management view;
+  - (a) Data source: simulated data, only for prototype validation;
+  - Seat data update time or " seating data not available ";
+  - Automatically refreshs the status.
+- Management overview:
+  - Amounts not available for the time being;
+  - Number of spected Seat holding;
+  - Current actual seating usage;
+  - Unusual maximum area.
+- Unusual list of seats:
+  - Only `POSSIBLY_OCCUPIED` and `SUSPICIOUS`;
+  - Fields include seat numbers, floor, areas, camera perspectives, current status, detection of persons, detection of objects, duration of unattended belongings, final update;
+  - In the absence of anomalies, show “no abnormal seats”.
+- Anomalous seat selection:
+  - Administrators can choose an abnormal seat.
+- Polygon position map:
+  - Filter by `floor + zone + camera_id` of the selected seat;
+  - Reuse `src/dashboard/seat_layout.py`;
+  - Highlight selected seats;
+  - Do not display original camera images or polygon coordinates.
+- Unusual seating details:
+  - Seat number;
+  - I don't know what you're talking about.
+  - (a) Regions;
+  - Camera perspective;
+  - Current status;
+  - Whether a person has been detected;
+  - (b) Whether articles have been detected;
+  - The duration of unattended belongings;
+  - Last update.
 
-## 4. 明确未实现功能
+## 4. Clarify Unrealised Functions
 
-本阶段不实现以下内容：
+At this stage, the following elements are not achieved:
 
-- 管理员确认占座按钮；
-- 标记误判按钮；
-- 暂不处理按钮；
-- 管理员处理状态；
-- 操作日志；
-- 真实 API 接入；
-- 真实摄像头画面展示；
-- 个人身份识别；
-- 生产级权限系统；
-- 数据库结构改造。
+- Administrator confirms seat holding buttons;
+- (a) Mark the misjudgement button;
+- Retention of the buttons;
+- (b) Administrator processing status;
+- Operations logs;
+- Real API access;
+- Real video displays;
+- Personal identification;
+- Production level system;
+- Restructured database.
 
-## 5. 数据来源说明
+## 5. Description of data sources
 
-当前 Dashboard 使用本地 JSON / CSV 模拟数据：
+Current Dashboard uses local JSON / CSV simulated data:
 
-- 座位状态：`output/seat_status.json`
-- 人流状态：`output/crowd_status.json`
-- 座位 polygon 与补充布局：`src/data/seats.json`
-- 模拟闸机数据：`src/data/gate_flow.csv`
+- Seat status: `output/seat_status.json`
+- ccupancy state: `output/crowd_status.json`
+- Seat polygon with supplementary layout: `src/data/seats.json`
+- Simulate intestry data: `src/data/gate_flow.csv`
 
-页面通过 `data_provider.py` 统一字段模型后展示，不在 UI 层重复处理旧字段兼容逻辑。
+The page is displayed after the `data_provider.py` unified field model and does not duplicate the logic of the old field compatibility on the UI level.
 
-## 6. Mock 数据说明
+## 6. Mock Data Description
 
-当前项目以 mock 数据验证端到端链路：
+Current project validates end-to-end links with mock data:
 
-图像检测结果 -> 座位映射 -> 状态机 -> 人流统计 -> Streamlit Dashboard。
+Image detection - > seat map - > status machine - > occupancy statistics - > Streamlit dashboard.
 
-Mock 数据仅用于原型验证，不代表真实图书馆数据，不包含真实人员身份信息。
+Mock data are used only for prototype validation, do not represent real library data and do not contain real personal identity information.
 
-## 7. 隐私保护说明
+## 7. Statement of privacy protection
 
-当前前端已遵守以下隐私边界：
+Currently, Dashboard has observed the following privacy boundaries:
 
-- 不展示原始摄像头图像；
-- 不展示真实监控截图；
-- 不展示姓名、学号、校园卡号等个人身份信息；
-- 不展示模型置信度；
-- 不上传或要求访问真实视频；
-- 不接入真实闸机记录；
-- 不读取密钥或 `.env` 文件。
+- Do not display original camera images;
+- Do not show real surveillance screenshots;
+- (b) Not display personal identity information such as name, school number, school card number, etc.;
+- Do not display model confidence;
+- No real video is uploaded or requested;
+- Do not access realentry data records;
+- Do not read the key or `.env` file.
 
-## 8. 禁止项检查结果
+## 8. Ban Check Results
 
-对 `src/dashboard` 执行风险词搜索，未发现以下 UI 功能或字段：
+Perform a risk word search for `src/dashboard`. The following UI functions or fields were not found:
 
 - `Math.random`
 - `random`
@@ -145,71 +145,71 @@ Mock 数据仅用于原型验证，不代表真实图书馆数据，不包含真
 - `action_time`
 - `operator`
 - `admin_note`
-- 确认占座
-- 标记误判
-- 暂不处理
-- 原始图像
-- 摄像头原图
-- 姓名
-- 学号
-- 校园卡号
+- Confirming
+- Tag Error
+- Not yet.
+- Original Image
+- Camera original
+- Name
+- School No.
+- School card number.
 - AI Score
 - System Performance
 - Active Users
 - Server Status
 
-部分风险词只出现在历史审计文档、重构计划文档或测试负向断言中，不属于 UI 功能。
+Some of the risk words appear only in historical audit documents, in reconstructing plan documents, or in negative test assertions, and are not UI functions.
 
-## 9. 测试运行结果
+## 9. Test Run Results
 
-运行命令：
+Run command:
 
 ```bash
 python3 -m unittest discover
 ```
 
-结果：
+Results:
 
 ```text
 Ran 50 tests in 0.005s
 OK
 ```
 
-## 10. 编译检查结果
+## 10. Compile check results
 
-运行命令：
+Run command:
 
 ```bash
 python3 -m py_compile src/dashboard/app.py src/dashboard/data_provider.py src/dashboard/components.py src/dashboard/styles.py src/dashboard/seat_layout.py
 ```
 
-结果：通过，无编译错误。
+Result: Adopted, no errors in compilation.
 
-## 11. Streamlit 服务检查结果
+## 11. Streamlit Service Check Results
 
-服务检查命令：
+Service inspection orders:
 
 ```bash
 curl -I http://localhost:8501
 ```
 
-结果：
+Results:
 
 ```text
 HTTP/1.1 200 OK
 ```
 
-## 12. 当前限制
+## 12. Current Limit
 
-- 当前数据仍为 mock 数据，未接入真实摄像头、真实闸机和真实后端 API。
-- 当前管理员视图仅支持查看和定位，不支持处理闭环。
-- 当前 dashboard 不做用户登录、权限控制和审计日志。
-- 当前 `forecast_30m` 缺失时只显示不可用提示，不伪造预测。
-- 当前不保证生产环境的高并发、稳定性和部署安全。
+- The current data is still mock data without access to real cameras, realentry dates and real backend API.
+- The current administrator view only supports viewing and positioning and does not support processing closed loops.
+- Currently dashboard does not do user login, permission control and audit logs.
+- The current `forecast_30m` is missing only to show no tips and no false forecasts.
+- At present, there is no guarantee of a high co-existence, stability and security of deployment in the production environment.
 
-## 13. 后续建议
+## 13. Follow-up recommendations
 
-- Final delivery 前补充一组人工截图和录屏。
-- 若确需管理员处理闭环，应先定义后端持久化字段，再实现按钮。
-- 与图像算法同学确认 `camera_id`、`seat_id`、polygon 坐标系一致性。
-- 与数据建设同学确认 mock 数据与后续数据仓库字段映射关系。
+- A set of manual screenshots and videos was added to the file.
+- If it is necessary for the administrator to handle the closed loop, the back end persistent field should be defined before the button is achieved.
+- Consistency with image algorithms `camera_id`, `seat_id` and polygon coordinates.
+- The data builder confirmed the mock data with the follow-up data warehouse field mapping.

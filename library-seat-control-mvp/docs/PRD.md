@@ -1,29 +1,28 @@
-# 智慧校园图书馆智能位控系统 MVP PRD
+# Smart Campus Library Seat Management System: Prototype Requirements
 
-## 目标
+> Historical prototype requirements. The final implementation adds capabilities beyond this scope; see the [application README](../README.md).
 
-做一个可运行的端到端 MVP，验证核心链路：
+## Goal
 
-图像 -> YOLO 检测结果 -> 座位 ROI 映射 -> 状态机 -> Dashboard。
+Build an end-to-end prototype that processes an image, maps YOLO detections to seats, computes seat states, and shows them in the dashboard.
 
-## MVP 范围
+## Scope
 
-- 输入一张图，输出 person / backpack / laptop / book / bottle / cup 检测 JSON。
-- 用 `seat_id + polygon` 把检测框映射到座位。
-- 输出四类座位状态：`FREE`、`OCCUPIED`、`POSSIBLY_OCCUPIED`、`SUSPICIOUS`。
-- 有物无人累计达到 20 分钟后标记 `SUSPICIOUS`。
-- 用模拟闸机 CSV 计算拥挤等级：`low`、`medium`、`high`。
-- Streamlit Dashboard 每 5 秒刷新。
+- Given an image, return JSON detections for people, backpacks, laptops, books, bottles, and cups.
+- Map detection boxes to seats using `seat_id` and the seat polygon.
+- Return four seat statuses: `FREE`, `OCCUPIED`, `POSSIBLY_OCCUPIED`, and `SUSPICIOUS`.
+- Mark a seat `SUSPICIOUS` after at least 20 minutes with belongings but no person present.
+- Use simulated entry-gate CSV data to compute the occupancy level: `low`, `medium`, or `high`.
+- Refresh the Streamlit dashboard every five seconds.
 
-## 非目标
+## Outside scope for this version
 
-- 不训练模型。
-- 不接入数据库、Redis、权限系统、微服务。
-- 不做生产级部署和高并发设计。
+- Model training
+- Database or Redis integration, permissions, and microservices
+- Production deployment or concurrency testing
 
-## 验收标准
+## Acceptance criteria
 
-- 能运行 `python3 -m src.main --mock`。
-- 能生成 `output/detections.json`、`output/mapped_seats.json`、`output/seat_status.json`、`output/crowd_status.json`。
-- 能运行 `streamlit run src/dashboard/app.py` 查看座位状态和拥挤程度。
-
+- `python -m src.main --mock` runs successfully.
+- It generates `output/detections.json`, `output/mapped_seats.json`, `output/seat_status.json`, and `output/crowd_status.json`.
+- `streamlit run src/dashboard/app.py` displays seat status and occupancy.

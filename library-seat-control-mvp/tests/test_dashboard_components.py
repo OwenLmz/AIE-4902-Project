@@ -248,7 +248,7 @@ class DashboardComponentsTest(unittest.TestCase):
                 {"recorded_at": "2026-06-23 10:00:00", "total_in_library": 90},
             ],
         }, "近3小时")
-        self.assertIn("整体上升", build_crowd_trend_summary({"total_in_library": 90, "capacity": 100, "crowding_level": "medium"}, upward))
+        self.assertIn("increasing", build_crowd_trend_summary({"total_in_library": 90, "capacity": 100, "crowding_level": "medium"}, upward))
 
         downward = build_crowd_trend_frame_for_range({
             "total_in_library": 70,
@@ -258,7 +258,7 @@ class DashboardComponentsTest(unittest.TestCase):
                 {"recorded_at": "2026-06-23 10:00:00", "total_in_library": 70},
             ],
         }, "今日")
-        self.assertIn("整体下降", build_crowd_trend_summary({"total_in_library": 70, "capacity": 100}, downward))
+        self.assertIn("decreasing", build_crowd_trend_summary({"total_in_library": 70, "capacity": 100}, downward))
 
         stable = build_crowd_trend_frame_for_range({
             "total_in_library": 101,
@@ -269,7 +269,7 @@ class DashboardComponentsTest(unittest.TestCase):
                 {"recorded_at": "2026-06-23 10:00:00", "total_in_library": 101},
             ],
         }, "近3小时")
-        self.assertIn("整体稳定", build_crowd_trend_summary({"total_in_library": 101, "capacity": 100, "crowding_level": "medium"}, stable))
+        self.assertIn("stable", build_crowd_trend_summary({"total_in_library": 101, "capacity": 100, "crowding_level": "medium"}, stable))
 
     def test_crowd_trend_summary_outputs_insufficient_data(self) -> None:
         trend = build_crowd_trend_frame_for_range({
@@ -279,7 +279,7 @@ class DashboardComponentsTest(unittest.TestCase):
 
         self.assertEqual(
             build_crowd_trend_summary({"capacity": 100}, trend),
-            "当前数据量不足，暂无法判断趋势。",
+            "Not enough data to determine the trend.",
         )
 
     def test_crowd_trend_chart_uses_intermediate_time_ticks(self) -> None:
@@ -312,8 +312,8 @@ class DashboardComponentsTest(unittest.TestCase):
 
         self.assertIn("class='crowd-area-fill'", chart)
         self.assertIn("class='crowd-hover-region'", chart)
-        self.assertIn("09:00 · 60 人", chart)
-        self.assertIn("11:00 · 100 人", chart)
+        self.assertIn("09:00 · 60 people", chart)
+        self.assertIn("11:00 · 100 people", chart)
         self.assertIn("touch-action:pan-y", chart)
 
     def test_crowd_range_coverage_note_explains_identical_ranges(self) -> None:

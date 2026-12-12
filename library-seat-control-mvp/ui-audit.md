@@ -1,171 +1,173 @@
-# 图书馆智能位控系统前端 UI 审计
+# Library Seat Management System Audit UI
 
-审计日期：2026-06-25  
-审计范围：当前 Streamlit 前端 `src/dashboard/app.py`，项目文档 `docs/PRD.md`、`docs/TECH.md`、`模块对接说明.md`，本地输出数据 `output/*.json`，示例配置 `src/data/*.json|csv`，数据库草案 `library_schema_fixed.sql`。
+> Historical audit of the midterm dashboard. Its observations describe the version reviewed on June 25, 2026, not the final implementation.
 
-## 0. 审计执行情况
+Audit date: 2026-06-25
+Audit scope: Current Streamlit dashboard `src/dashboard/app.py`, project documents `docs/PRD.md`, `docs/TECH.md`, `INTEGRATION.md`, local output data `output/*.json`, sample configuration `src/data/*.json|csv`, database draft `library_schema_fixed.sql`.
 
-- 当前项目不是 Git 仓库，本阶段仅新增本审计文档，未修改前端代码。
-- 已确认当前前端服务可访问：`curl -I http://localhost:8501` 返回 `HTTP/1.1 200 OK`。
-- 浏览器自动化工具受运行环境元数据限制未能连接，因此页面组件以 Streamlit 源码、运行服务健康检查和输出 JSON 为准逐项审计。
-- 当前前端没有发现 `Math.random`、`random`、`randint`、`uniform` 等随机业务数据生成。
-- 当前前端只有一个页面：`图书馆智能位控 Dashboard`，未拆分学生端和管理员端。
+## 0. Audit implementation
 
-## 1. 当前所有页面
+- The current project is not the Git repository and only this audit document has been added at this stage, without modification of the dashboard code.
+- The current dashboard service is confirmed to be accessible: `curl -I http://localhost:8501` returns `HTTP/1.1 200 OK`.
+- The browser automation tool was not connected to the operating environment metadata limit, so the page component was audited item by item according to Streamlit source code, running service health check and output JSON.
+- Currently, dashboard has not found random business data generation such as `Math.random`, `random`, `randint` and `uniform`.
+- Currently, dashboard has only one page: `Library Seat Dashboard` and does not split the student and administrator sides.
 
-| 页面 | 文件 | 路由/启动方式 | 当前用户定位 | 数据来源 | 结论 |
+## 1. All Current Pages
+
+| Page | Documentation | Route/start mode | Current User Positioning | Data sources | Conclusions |
 |---|---|---|---|---|---|
-| 图书馆智能位控 Dashboard | `src/dashboard/app.py` | `streamlit run src/dashboard/app.py` | 学生端和管理员端混合 | `output/seat_status.json`、`output/crowd_status.json` | 修改 |
+| Library Seat Management Dashboard | `src/dashboard/app.py` | `streamlit run src/dashboard/app.py` | Mixed student and administrator sides | `output/seat_status.json`, `output/crowd_status.json` | Modify |
 
-## 2. 页面级问题
+## 2. Page-level questions
 
-| 问题项 | 当前情况 | 影响 | 结论 |
+| Issue item | Current situation | Impact | Conclusions |
 |---|---|---|---|
-| 学生端和管理员端信息混杂 | 同一页同时展示可用座位、人流拥挤、疑似占座数量、无人有物累计 | 学生可能看到偏管理员判断信息；管理员缺少可操作异常列表 | 修改 |
-| 数据状态未标注 | 页面未显示“实时数据 / 模拟数据 / 暂无数据” | 当前 `output` 多来自 mock pipeline，用户可能误认为真实生产数据 | 修改 |
-| API 来源缺失 | 前端直接读本地 JSON，没有调用 `/api/floor/{floor_id}/seats`、`/api/crowding` 等接口 | 与对接文档定义不一致，后续替换真实后端时需要重构数据层 | 待确认 |
-| 空数据和错误状态不完整 | 缺少座位数据时有提示；人流数据缺失时默认显示 0、1、low | 错误或缺数据时可能展示伪造含义的数字 | 修改 |
-| 座位布局表达不充分 | 使用 4 列卡片网格，不是真正基于 polygon/ROI 的座位布局图 | 学生无法理解座位空间位置，管理员也无法定位异常座位 | 修改 |
-| 趋势图信息不完整 | 只有历史馆内人数折线，无标题单位、图例、时间范围、预测分界 | 不满足人流趋势决策要求 | 修改 |
-| 状态枚举不完整 | 仅支持 `FREE`、`OCCUPIED`、`POSSIBLY_OCCUPIED`、`SUSPICIOUS`，未处理 `UNAVAILABLE` | 与后续不可用座位需求不完整 | 修改 |
+| students and administrators mixed information | The same page displays available seats, occupancy congestion, suspected seat holding numbers, cumulative numbers of unattended belongings | Students may see information about the judgement of the administrator; administrators lack a list of operational anomalies | Modify |
+| Data status not indicated | The page does not show "real time data / simulated data / data not available" | Currently `output` is mostly from mock pipeline, and users may misperceive real production data | Modify |
+| API Source Missing | Dashboard directly reads local JSON, without calling `/api/floor/{floor_id}/seats`, `/api/crowding` etc. | Inconsistent with the definition of the integration notes, the subsequent replacement of the real backend needs to recreate the data layer | To be confirmed |
+| Empty data and error status incomplete | hint when seat data is missing; default 0, 1, low when data is missing | Numbers of false meanings that may be displayed in error or absence of data | Modify |
+| The seat layout is not adequate | Using the 4 column card grid, not a real polygon/ ROI-based seat layout | Students can't understand seat space, and administrators can't locate abnormal seats. | Modify |
+| Trends chart information is incomplete | Only the number of people in the Hall, untitled units, legends, time frames, projection boundaries | Unsatisfactory decision-making requirements for occupancy trends | Modify |
+| State count incomplete | Support only `FREE`, `OCCUPIED`, `POSSIBLY_OCCUPIED`, `SUSPICIOUS`, unprocessed `UNAVAILABLE` | Incomplete seating requirements with no subsequent availability | Modify |
 
-## 3. 组件审计明细
+## 3. Component audit details
 
-### 3.1 页面标题区
+### 3.1 Page Title Area
 
-| 组件 | 类型 | 当前展示 | 数据来源 | 面向用户 | 决策/操作价值 | 问题 | 结论 |
+| Component | Type | Current Presentation | Data sources | For users | Decision-making/operational value | Problem | Conclusions |
 |---|---|---|---|---|---|---|---|
-| 页面标题 | 文本 | `图书馆智能位控 Dashboard` | 硬编码，`src/dashboard/app.py` | 学生、管理员混合 | 告知页面主题 | 没有区分学生端/管理员端；英文 Dashboard 对普通学生不够业务化 | 修改 |
-| 自动刷新开关 | 侧边栏 toggle | `5 秒自动刷新` | 硬编码控件；刷新逻辑 `time.sleep(5)` + `st.rerun()` | 学生、管理员 | 控制页面刷新 | 有业务价值；但放在侧边栏对学生不一定明显；缺少最近刷新状态 | 保留 |
-| 更新时间 | caption | `座位状态更新时间：{updated_at}` | `output/seat_status.json.updated_at` | 学生、管理员 | 判断座位状态是否新鲜 | 只显示座位更新时间，不显示人流更新时间；未说明数据是 mock/模拟/真实 | 修改 |
+| Page Title | Text | `Library Seat Dashboard` | Hard-coded, `src/dashboard/app.py` | Mixed students, administrators | Informing Page Theme | There is no distinction between students/administrators; English Dashboard is not fully operational for ordinary students | Modify |
+| Auto Refresh Switches | Sidebar toggle | `Auto-refresh every five seconds` | hard-coding controls; refreshing logic `time.sleep(5)` + `st.rerun()` | Students, administrators | Control Page Refresh | Business value; but not necessarily visible to students in sidebars; lack of recent updates | Reservations |
+| Update Time | caption | `Seat status updated: {updated_at}` | `output/seat_status.json.updated_at` | Students, administrators | Shows when the data was last updated. | Show only seat update time, do not show occupancy update time; no data is specified as mock/simulation/real | Modify |
 
-### 3.2 核心座位指标区
+### 3.2 Core seating indicator area
 
-| 组件 | 类型 | 当前展示 | 数据来源 | 面向用户 | 决策/操作价值 | 问题 | 结论 |
+| Component | Type | Current Presentation | Data sources | For users | Decision-making/operational value | Problem | Conclusions |
 |---|---|---|---|---|---|---|---|
-| 空闲 | metric | `空闲` 数量 | `output/seat_status.json.summary.FREE` | 学生 | 判断是否还有空座 | 有价值；但应明确单位为“座位”；当前来自 mock 结果时未标注 | 保留并修改 |
-| 使用中 | metric | `使用中` 数量 | `output/seat_status.json.summary.OCCUPIED` | 学生、管理员 | 判断座位占用情况 | 有价值；但未区分占用率和数量；单位缺失 | 保留并修改 |
-| 有物无人 | metric | `有物无人` 数量 | `output/seat_status.json.summary.POSSIBLY_OCCUPIED` | 管理员为主，学生次要 | 判断潜在异常 | 学生端是否应展示需确认；名称比枚举友好，但缺少阈值说明 | 待确认 |
-| 疑似占座 | metric | `疑似占座` 数量 | `output/seat_status.json.summary.SUSPICIOUS` | 管理员为主 | 判断待处理异常规模 | 学生端展示可能造成管理信息外露；管理员端需要待处理/操作状态字段，目前没有 | 修改 |
+| Free | metric | `Available` Number | `output/seat_status.json.summary.FREE` | Students | See whether seats are available. | Value; however, the unit should be specified as “seat”; currently unmarked from mock results | Keep and modify |
+| In use | metric | `In use` Number | `output/seat_status.json.summary.OCCUPIED` | Students, administrators | Assessing seating | Value; no distinction between occupancy rate and quantity; unit missing | Keep and modify |
+| Unattended belongings | metric | `Unattended belongings` Number | `output/seat_status.json.summary.POSSIBLY_OCCUPIED` | Primarily for administrators; may be relevant to students | It's a potential anomaly. | Whether the student end should be shown for confirmation; name is friendly but no threshold statement is available | To be confirmed |
+| Suspected seat holding | metric | `Suspected seat holding` Number | `output/seat_status.json.summary.SUSPICIOUS` | Administrators | Ad hoc scale for pending disposal | Student-side displays may result in management information disclosure; the administrator needs to be processed/operating fields, not currently available | Modify |
 
-### 3.3 楼层筛选与座位状态区
+### 3.3 floor filtering and seating area
 
-| 组件 | 类型 | 当前展示 | 数据来源 | 面向用户 | 决策/操作价值 | 问题 | 结论 |
+| Component | Type | Current Presentation | Data sources | For users | Decision-making/operational value | Problem | Conclusions |
 |---|---|---|---|---|---|---|---|
-| 区块标题 | 文本 | `座位状态` | 硬编码 | 学生、管理员 | 引导查看座位 | 名称清楚 | 保留 |
-| 楼层筛选 | selectbox | `全部` + 楼层列表 | `output/seat_status.json.seats[].floor` | 学生、管理员 | 按楼层缩小座位范围 | 只有楼层，没有区域筛选；无空状态时仍显示 `全部` | 修改 |
-| 座位卡片网格 | 卡片 | 每个 seat_id 一张卡片 | `output/seat_status.json.seats[]` | 学生、管理员 | 查看每个座位状态 | 不是座位布局图；没有点击详情；未使用 polygon 坐标；4 列布局与真实空间无关 | 修改 |
-| 座位状态 badge | 文本/颜色 | `FREE/OCCUPIED/POSSIBLY_OCCUPIED/SUSPICIOUS` | `seats[].status`，颜色来自硬编码 `STATUS_COLORS` | 学生、管理员 | 快速识别状态 | 直接展示英文枚举，学生理解成本高；未覆盖 `UNAVAILABLE`；颜色未在页面说明 | 修改 |
-| 人/物标记 | 文本 | `人: 0/1 · 物: 0/1` | `seats[].has_person`、`seats[].has_object` | 管理员为主 | 判断状态依据 | 学生端不应展示过多检测细节；但不含人脸/个人信息，管理员端有价值 | 待确认 |
-| 无人有物累计 | 文本 | `无人有物累计: N 分钟` | `seats[].object_unattended_minutes` | 管理员为主，学生次要 | 判断是否达到疑似占座阈值 | 学生端展示可能引导误解；管理员端应用于排序和优先处理 | 修改 |
-| 空座位提示 | info | `还没有座位状态数据。先运行 python3 -m src.main --mock。` | 空数据分支；文案硬编码 | 开发者 | 指导本地开发 | 面向真实用户不合适；暴露开发命令；缺少“暂无数据/接口异常”区分 | 修改 |
+| Block Title | Text | `Seat status` | Hard-coded | Students, administrators | Guide the viewing seats | Clear name. | Reservations |
+| floor filter | selectbox | `All` + floor list | `output/seat_status.json.seats[].floor` | Students, administrators | Filter the view by floor. | Only floor, no area filter; still display `All` when empty | Modify |
+| Seat Card Grid | Card | Every Seat_id one card | `output/seat_status.json.seats[]` | Students, administrators | View the status of each seat | Not seat layout; no click details; no polygon coordinates; 4 column layouts are not related to real space | Modify |
+| Seat status badge | Text/Colour | `FREE/OCCUPIED/POSSIBLY_OCCUPIED/SUSPICIOUS` | `seats[].status`, colour from hard code `STATUS_COLORS` | Students, administrators | Quick Identification Status | Direct display of a list in English, where students understand the cost; do not cover `UNAVAILABLE`; colour is not indicated on page | Modify |
+| Human/material markings | Text | `Person: 0/1 · Item: 0/1` | `seats[].has_person`, `seats[].has_object` | Administrators | Based on the state of the judgement | Students should not display too many test details; but without face/personal information, administrators are valuable | To be confirmed |
+| Accumulation of unattended belongings | Text | `Unattended for N minutes` | `seats[].object_unattended_minutes` | Primarily for administrators; may be relevant to students | Adjudication of whether the threshold of suspected seat holding has been reached | Student demonstrations that may lead to misunderstandings; administrator applications for ranking and prioritization | Modify |
+| Empty seating hint | info | `No seat data yet. Run python3 -m src.main --mock first.` | empty data branch;script code | Developer | Guide local development | Unsuitable for real users; exposure development commands; absence of “no data/interface anomalies” distinction | Modify |
 
-### 3.4 人流拥挤程度区
+### 3.4 Overcrowding area
 
-| 组件 | 类型 | 当前展示 | 数据来源 | 面向用户 | 决策/操作价值 | 问题 | 结论 |
+| Component | Type | Current Presentation | Data sources | For users | Decision-making/operational value | Problem | Conclusions |
 |---|---|---|---|---|---|---|---|
-| 区块标题 | 文本 | `人流拥挤程度` | 硬编码 | 学生 | 判断是否去图书馆 | 有业务价值 | 保留 |
-| 当前馆内人数 | metric | 当前人数 | `output/crowd_status.json.latest.total_in_library` | 学生 | 判断当前拥挤程度 | 有价值；单位缺失；当前由模拟 CSV 滚动计算，页面未标注 | 保留并修改 |
-| 容量基线 | metric | 容量数 | `output/crowd_status.json.capacity`，默认来自 CLI 参数 220 | 学生 | 判断人数相对容量 | 名称“容量基线”含义不如“图书馆总容量”清楚；若 JSON 缺失默认 1，会误导 | 修改 |
-| 拥挤等级 | metric | `low/medium/high` | `output/crowd_status.json.latest.crowd_level` | 学生 | 快速判断拥挤程度 | 英文枚举未解释；计算公式未显示；当前阈值与对接文档不一致 | 修改 |
-| 人流历史折线图 | line chart | 历史馆内人数 | `output/crowd_status.json.history[].recorded_at`、`total_in_library` | 学生 | 判断短期趋势 | 没有标题、单位、图例、时间范围；没有未来 30 分钟预测；当前数据日期为 2026-06-23，页面更新时间为 2026-06-25，容易混淆 | 修改 |
+| Block Title | Text | `Library occupancy level` | Hard-coded | Students | To see if you're going to the library. | Business value | Reservations |
+| Current number of people in the premises | metric | Current | `output/crowd_status.json.latest.total_in_library` | Students | To determine the current level of overcrowding | value; units missing; currently calculated by simulating CSV scroll, page not marked | Keep and modify |
+| Capacity baseline | metric | Capacity | `output/crowd_status.json.capacity`, default from CLI parameter 220 | Students | Number of people judged relative to capacity | The name "volume baseline" is not as clear as "library total capacity"; if JSON is missing default 1, it is misleading | Modify |
+| Congested Level | metric | `low/medium/high` | `output/crowd_status.json.latest.crowd_level` | Students | Quick determination of overcrowding | English enumerator unexplained; formulae not shown; current threshold not consistent with integration notes | Modify |
+| Occupancy history | line chart | Number of persons in the library | `output/crowd_status.json.history[].recorded_at`, `total_in_library` | Students | Diagnosis of short-term trends | No title, unit, legend, time frame; no future 30 minutes projection; current data date 2026-06-23, page update time 2026-06-25, easily confused | Modify |
 
-## 4. 数据来源审计
+## 4. Audit of data sources
 
-| 数据文件/定义 | 当前用途 | 字段 | 是否真实数据 | 是否模拟数据 | 问题 |
+| Data Files/Definitions | Current use | Fields | Real data? | Was it simulated data? | Problem |
 |---|---|---|---|---|---|
-| `output/seat_status.json` | Dashboard 座位指标、座位卡片、楼层筛选 | `updated_at`、`summary`、`seats[]` | 否 | 是，来自 mock 检测或本地 pipeline | 页面未显示“模拟数据”；`object_unattended_minutes` 会因多次运行本地命令累积 |
-| `output/crowd_status.json` | Dashboard 人流指标和折线图 | `capacity`、`latest`、`history` | 否 | 是，来自 `src/data/gate_flow.csv` | 页面未显示“模拟数据”；缺少预测字段 |
-| `src/data/seats.json` | pipeline 的座位配置输入，前端当前不直接读取 | `seat_id`、`floor`、`zone`、`camera_id`、`polygon` | 否 | 是，示例配置 | 前端未用 polygon 绘制布局 |
-| `src/data/gate_flow.csv` | 人流统计输入 | `recorded_at`、`enter_count`、`exit_count` | 否 | 是，示例闸机数据 | 页面未暴露数据时间范围；没有预测 |
-| `模块对接说明.md` | API 目标定义 | `/api/floor/{floor_id}/seats`、`/api/crowding`、`/api/suspects` 等 | 文档定义 | 否 | 当前没有实际 API 实现，前端未调用 |
-| `library_schema_fixed.sql` | 数据仓库草案 | `seat_config`、`seat_status_log`、`gate_log` 等 | 草案 | 含示例数据 | 与 MVP JSON 大写枚举存在映射差异 |
+| `output/seat_status.json` | Dashboard Seat Indicator, Seat Card, Floor filtering | `updated_at`, `summary`, `seats[]` | Yes | Yes, from mock test or local pipeline | Page does not show 'simulated data '; `object_unattended_minutes` accumulated due to multiple running of local commands |
+| `output/crowd_status.json` | Dashboard occupancy indicators and contour charts | `capacity`, `latest`, `history` | Yes | Yes, from `src/data/gate_flow.csv` | Page does not show "simulated data "; projection field is missing |
+| `src/data/seats.json` | Pipeline seating configuration input, Dashboard is currently not read directly | `seat_id`, `floor`, `zone`, `camera_id`, `polygon` | Yes | Yes, Example Configuration | dashboard does not draw layout with polygon |
+| `src/data/gate_flow.csv` | Statistical input | `recorded_at`, `enter_count`, `exit_count` | Yes | Yes, simulated entry data | page does not disclose data time frames; no projections |
+| `INTEGRATION.md` | API Objective Definition | `/api/floor/{floor_id}/seats`, `/api/crowding`, `/api/suspects` etc. | Document Definition | Yes | Currently no actual API achieved, Dashboard not called |
+| `library_schema_fixed.sql` | Draft data warehouse | `seat_config`, `seat_status_log`, `gate_log` etc. | Draft | With Example Data | There is a map difference with MVP JSON uppercase count |
 
-## 5. 与业务无关或高风险内容检查
+## 5. Non-operational or high-risk content checks
 
-| 检查项 | 当前是否存在 | 说明 | 结论 |
+| Checkpoint | Existing | Annotations | Conclusions |
 |---|---:|---|---|
-| AI Score | 否 | 未发现 | 不涉及 |
-| System Performance | 否 | 未发现 | 不涉及 |
-| Active Users | 否 | 未发现 | 不涉及 |
-| Server Status | 否 | 未发现 | 不涉及 |
-| 系统健康度 | 否 | 未发现 | 不涉及 |
-| 用户满意度 | 否 | 未发现 | 不涉及 |
-| 管理效率提升百分比 | 否 | 未发现 | 不涉及 |
-| 无来源同比/环比/增长率 | 否 | 未发现 | 不涉及 |
-| 无明确用途的模型置信度均值 | 否 | 前端未展示模型置信度 | 不涉及 |
-| 装饰性饼图/雷达图/趋势图 | 否 | 只有一个历史折线图，有业务方向但信息不完整 | 修改 |
-| 为填满页面生成的统计卡片 | 部分存在 | `有物无人`、`疑似占座`在单页混合展示，学生端是否需要待确认 | 待确认 |
-| 随机数据 | 否 | 未发现随机函数 | 不涉及 |
-| 硬编码业务默认值 | 是 | `capacity` 缺失默认 1，`crowd_level` 缺失默认 low，座位状态颜色硬编码 | 修改 |
+| AI Score | Yes | Not found | It's not. |
+| System Performance | Yes | Not found | It's not. |
+| Active Users | Yes | Not found | It's not. |
+| Server Status | Yes | Not found | It's not. |
+| System Health | Yes | Not found | It's not. |
+| User satisfaction | Yes | Not found | It's not. |
+| Percentage increase in management efficiency | Yes | Not found | It's not. |
+| No source/ring/growth rate | Yes | Not found | It's not. |
+| Model confidence average for no specified purpose | Yes | dashboard did not show model confidence | It's not. |
+| Decorative pie / radar / trend graph | Yes | There's only one historical contour. There's business direction, but the information is incomplete. | Modify |
+| Statistical cards generated to fill pages | Part Exists | `Unattended belongings`, `Suspected seat holding` Mixed presentation on single page, need to be confirmed | To be confirmed |
+| Random data | Yes | No random function found | It's not. |
+| Hard-coded Business Default | Yes. | `capacity` missing default 1, `crowd_level` missing default low, seat status hard encoding | Modify |
 
-## 6. 公式与字段一致性检查
+## 6. Check for formulae and field consistency
 
-| 指标 | 当前公式/来源 | 项目要求/文档 | 一致性 | 结论 |
+| Indicators | Current formula/source | Project request/document | Coherence | Conclusions |
 |---|---|---|---|---|
-| 座位状态 | 状态机输出：有人 `OCCUPIED`；无人有物累计达到阈值 `SUSPICIOUS`；无人无物 `FREE` | PRD 和 TECH 中一致 | 基本一致 | 保留 |
-| 疑似占座持续时间 | `object_unattended_minutes` / `suspect_duration` | 文档中也有 `suspect_min` / `suspect_duration` | 字段名不统一 | 修改 |
-| 当前馆内人数 | `sum(enter_count - exit_count)` 滚动计算 | SQL `gate_log.total_in_library`；API 文档 `current_num` | 语义一致，字段名不同 | 修改 |
-| 拥挤等级 | `<40% low`、`<75% medium`、其余 high | 对接文档：`<50% low`、`50%-75% medium`、`75%-90% high`、`>90% full` | 不一致 | 待确认 |
-| 座位占用率 | 当前前端未展示 | 要求：`occupied_seats / (total_seats - unavailable_seats)` | 缺失 | 待确认 |
-| 未来 30 分钟趋势 | 当前不存在 | 学生端要求展示未来 30 分钟人数或趋势 | 缺失 | 待确认 |
+| Seat Status | Status machine output: `OCCUPIED`; accumulated threshold `SUSPICIOUS`; no person or unitings `FREE` | PRD and Tech are consistent | Basically. | Reservations |
+| It's been a long time. | `object_unattended_minutes` / `suspect_duration` | Also `suspect_min` / `suspect_duration` in the document | Field name is not uniform | Modify |
+| Current number of people in the premises | `sum(enter_count - exit_count)` scroll calculation | SQL `gate_log.total_in_library`;API document `current_num` | Semantics. Fields have different names. | Modify |
+| Congested Level | `<40% low`, `<75% medium`, remaining high | Consequence documents: `<50% low`, `50%-75% medium`, `75%-90% high`, `>90% full` | Inconsistencies | To be confirmed |
+| Seat occupancy rate | Current dashboard does not show | Request: `occupied_seats / (total_seats - unavailable_seats)` | Missing | To be confirmed |
+| Future 30 minute trend | Not available at present | Student demand to show future 30 minutes or trends | Missing | To be confirmed |
 
-## 7. 按用户角色的审计结论
+## 7. Audit findings by user role
 
-### 学生端
+### Student view
 
-当前学生能看到：
+At present, students can see:
 
-- 当前空闲座位数量；
-- 当前使用中座位数量；
-- 当前馆内人数；
-- 图书馆容量；
-- 拥挤等级；
-- 每个座位的当前状态。
+- Number of currently vacant seats;
+- Number of seats currently in use;
+- Current number of persons in the premises;
+- Library capacity;
+- (b) Congestion levels;
+- The current status of each seat.
 
-当前学生看不到或不够清楚：
+At present, students do not see or are not clear:
 
-- 数据是实时还是模拟；
-- 哪个区域更容易找到座位，当前只有单个 A 区数据且没有区域概览；
-- 未来 30 分钟人流趋势；
-- 具体座位空间位置图；
-- 点击座位后的详情；
-- 人流图的单位、图例、时间范围。
+- Whether the data are real-time or simulated;
+- Which regions are more likely to find seats and currently have only individual A area data and no regional overview;
+- Future 30 min ccupancy trend;
+- A map of the location of specific seating spaces;
+- (a) Details after clicking on the seat;
+- Units, legends, time frames for occupancy charts.
 
-### 管理员端
+### Administrator view
 
-当前管理员能看到：
+Current administrator can see:
 
-- 疑似占座总数；
-- 每个座位的人/物检测结果；
-- 无人有物累计分钟数。
+- Total number of retired seats held;
+- Results of human/material tests per seat;
+- Cumulative minutes of unattended belongings.
 
-当前管理员看不到或不能操作：
+Current administrator cannot see or cannot operate:
 
-- 独立的疑似占座列表；
-- 待处理状态；
-- 优先级；
-- 检测到的物品汇总；
-- 确认占座、标记误判、暂不处理操作；
-- 操作日志或处理结果；
-- 点击列表后定位座位。
+- Independent list of suspended seats holding;
+- (a) State to be processed;
+- Priorities;
+- A summary of the items detected;
+- Confirming that it holds, marking error, suspension;
+- Operating logs or processing results;
+- Click on the list to locate the seat.
 
-## 8. 组件处理结论汇总
+## 8. Summary of findings on component disposal
 
-| 结论 | 组件 |
+| Conclusions | Component |
 |---|---|
-| 保留 | 自动刷新开关、人流拥挤程度区块标题、座位状态区块标题 |
-| 保留并修改 | 空闲数量、使用中数量、当前馆内人数 |
-| 修改 | 页面标题、更新时间、楼层筛选、座位卡片网格、状态 badge、空数据提示、容量基线、拥挤等级、人流历史折线图、疑似占座数量展示方式 |
-| 删除 | 当前未发现必须立即删除的无业务组件 |
-| 待确认 | 学生端是否展示“有物无人/疑似占座”数量；拥挤等级阈值使用 MVP 公式还是对接文档公式；是否现在补 `UNAVAILABLE`；是否本阶段引入真实 API |
+| Reservations | Automatically refresh switches, occupancy block headings, seating status block headings |
+| Keep and modify | Number of idle persons, number of persons in use, number of persons in the current premises |
+| Modify | Page title, update time, floor filter, seat card grid, status bagge, empty data hint, capacity baseline, crowding level, historical decorative, displayed size |
+| Delete | No business components are currently found to have to be deleted immediately |
+| To be confirmed | Whether the student side displays the number of “no objects/suspected Seat holding”; whether the crowding level threshold is based on the MVP formula or the integration notes formula; whether to add `UNAVAILABLE` now; whether to introduce real API at this stage |
 
-## 9. 下一阶段建议但本阶段不执行
+## 9. Next stage recommendations not implemented at this stage
 
-- 生成 `ui-refactor-plan.md` 后再改代码。
-- 优先将当前单页拆成清晰的“学生视图”和“管理员视图”，可先用 Streamlit tabs 实现，不引入新框架。
-- 所有 mock 数据在页面顶部显示“模拟数据”。
-- 将座位卡片改为基于座位配置的布局图。
-- 人流趋势只保留一张清晰折线图，缺少预测时显示“预测数据暂不可用”。
-- 管理员端新增疑似占座表格，但需要先确认是否允许在前端本地模拟处理状态，或必须等待后端字段。
+- Generates `ui-refactor-plan.md` before changing the code.
+- Priority is given to breaking the current single page into a clear " student view " and " administrator view ", which can be done first with Streamlit tabs and without the introduction of a new frame.
+- All mock data displays 'simulated data' at the top of the page.
+- Change the seating card to a layout based on the seating configuration.
+- The trend of occupancy is to retain only one clear contour and to show, in the absence of projections, that “projected data are not available for now”.
+- Adds a new file to the administrator's page, but you need to confirm whether you are allowed to simulate a status locally in dashboard, or you have to wait for the backend.
 

@@ -10,8 +10,8 @@ $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $WorkspaceRoot = Split-Path -Parent $ProjectRoot
 
 if ([string]::IsNullOrWhiteSpace($VenvDir)) {
-    # Keep the virtual environment in an ASCII path. Python venv launchers can
-    # fail on some Windows machines when the venv itself lives under Chinese paths.
+    # Keep the virtual environment at the repository root so the setup and run
+    # commands use the same path on Windows.
     $VenvDir = Join-Path $WorkspaceRoot ".image_algo_venv"
 }
 

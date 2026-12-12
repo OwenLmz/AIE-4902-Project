@@ -4,7 +4,7 @@ This document is the authoritative final interface. Older module notes remain fo
 
 ## Seat CSV
 
-`../图像算法/outputs/latest_seat_status.csv` contains exactly one latest row per seat:
+`../vision/outputs/latest_seat_status.csv` contains exactly one latest row per seat:
 
 ```text
 seat_id,floor,zone,camera_id,roi_x1,roi_y1,roi_x2,roi_y2,detected_at,has_person,has_object,status,suspect_duration,image_name

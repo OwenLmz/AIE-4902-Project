@@ -1,14 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="${AIE4902_ROOT:-/root/AIE4902-final}"
+MODULE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="${AIE4902_ROOT:-$(dirname -- "$MODULE_DIR")}"
 PY="$ROOT/.venv/bin/python"
-ALGO="$ROOT/image_algorithm"
+ALGO="$MODULE_DIR"
+if [[ -f "$ROOT/vision/scripts/auto_label.py" ]]; then
+  ALGO="$ROOT/vision"
+elif [[ -f "$ROOT/image_algorithm/scripts/auto_label.py" ]]; then
+  ALGO="$ROOT/image_algorithm"
+fi
 DATA="$ALGO/datasets/seat_final"
+TEACHER_WEIGHTS="${AIE4902_TEACHER_WEIGHTS:-/root/yolov8x.pt}"
 MODE="${1:-smoke}"
 
 "$PY" "$ALGO/scripts/auto_label.py" \
-  --dataset "$DATA" --teacher /root/yolov8x.pt --device 0 --image-size 960 --save-review
+  --dataset "$DATA" --teacher "$TEACHER_WEIGHTS" --device 0 --image-size 960 --save-review
 "$PY" "$ALGO/scripts/validate_dataset.py" --dataset "$DATA"
 
 if [[ "$MODE" == "smoke" ]]; then

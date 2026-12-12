@@ -1,18 +1,17 @@
-# 成员贡献表模板
+# Contribution Table Template
 
-说明：下表是中期报告用模板。当前预填内容仅根据已知项目分工方向整理，必须由团队人工确认后再作为正式贡献记录，不得直接当作最终贡献认定。
+This template was prepared for the midterm report. The activities below are examples based on the proposed division of work, not confirmed assignments or statements of individual contributions. The team must verify each contribution before submitting the report.
 
-| 成员 | 角色 | 已完成任务 | 对应文件/交付物 | 证据 | 后续任务 |
-|---|---|---|---|---|---|
-| 周煜航 | 待人工确认 | 待人工确认。可填写图像识别算法、YOLOv8 调研、检测输出格式、模型测试等实际完成内容。 | 待补充，例如 `src/detection/yolo_detector.py`、技术调研记录、检测结果示例。 | 待补充截图、运行结果或文档链接。 | 与前端和数据层确认真实检测 JSON 字段；校准模型效果；准备 final demo 检测证据。 |
-| 李明泽 | 待人工确认 | 待人工确认。可填写数据仓库建设、数据申请、闸机数据字段、mock 数据整理等实际完成内容。 | 待补充，例如数据申请文档、字段表、`src/data/gate_flow.csv`、数据仓库设计草稿。 | 待补充文档链接或数据字段说明。 | 确认可提交的数据范围；替换或适配 mock 数据；整理 final delivery 数据证据。 |
-| 朱昱洁 | 待人工确认 | 待人工确认。可填写前端设计、座位状态规则识别、Streamlit Dashboard、UI 审计、状态机规则验证等实际完成内容。 | 待补充，例如 `src/dashboard/`、`ui-audit.md`、`ui-refactor-plan.md`、`docs/frontend_acceptance_report.md`。 | 待补充截图、测试结果、验收文档。 | 完成截图和录屏；与算法和数据同学确认字段对接；准备最终展示材料。 |
-| 课程老师 / 导师支持 | 指导支持 | 待人工确认。可填写需求范围、合规边界、技术路线、展示建议等指导内容。 | 课程反馈、会议记录、修改建议。 | 待补充。 | 根据中期反馈调整 final delivery 范围。 |
+| Member | Role | Possible work to record (unconfirmed) | Examples of supporting evidence | Follow-up |
+|---|---|---|---|---|
+| Yuhang Zhou | Pending team confirmation | Image recognition, YOLOv8 research, detection output format, and model testing | `src/detection/yolo_detector.py`, research notes, sample outputs, screenshots, or run results | Confirm detection JSON fields with the dashboard and data teams, evaluate the model, and prepare evidence for the final demo |
+| Mingze Li | Pending team confirmation | Data warehouse design, data requests, entry-gate fields, and mock data preparation | Data requests, field definitions, `src/data/gate_flow.csv`, or a warehouse design draft | Verify what can be shared, adapt the mock data, and gather data evidence for the final delivery |
+| Yujie Zhu | Pending team confirmation | UI design, seat status rules, Streamlit dashboard, UI audit, and state machine validation | `src/dashboard/`, `ui-audit.md`, `ui-refactor-plan.md`, `docs/frontend_acceptance_report.md`, screenshots, or test results | Finish screenshots and video, verify fields with the algorithm and data teams, and prepare evidence for the final demo |
+| Course staff and mentors | Guidance | Requirements, compliance, technical direction, and presentation feedback | Course feedback, meeting notes, and revision suggestions | Adjust the final scope based on midterm feedback |
 
-## 填写注意事项
+## How to complete the table
 
-- 只填写真实完成的工作。
-- 每项贡献尽量对应一个文件、截图、测试结果或文档。
-- 不要把 AI 生成内容直接写成某位成员的独立贡献。
-- 如多人共同完成同一模块，应标注“共同完成”并说明每人的具体部分。
-- 与真实数据、摄像头、闸机、模型权重相关的证据提交前必须做合规确认。
+- Record only completed work. Link to a file, screenshot, or test result where possible.
+- Do not assign generated output to a member as their own independent work.
+- Mark jointly completed work as such and identify each person's actual role.
+- Confirm permission before including evidence involving real data, cameras, entry gates, or model weights.

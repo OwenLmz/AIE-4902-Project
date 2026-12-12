@@ -1,28 +1,30 @@
-# 智慧校园图书馆智能位控系统 MVP 技术说明
+# Smart CampusLibrary Seat Management System MVP Technical Note
 
-## 安装
+> Historical technical design for the original mock pipeline. See the [final data contract](FINAL_DATA_CONTRACT.md) for current integration fields.
+
+## Install
 
 ```bash
 pip install -r requirements.txt
 ```
 
-如果暂时没有安装 YOLO 或没有真实图片，可以直接用 mock 数据跑通。
+If YOLO is not installed for the time being or there is no real picture, you can run through with the mock data.
 
-## Step 1：目标检测
+## Step 1: Target testing
 
-Mock 运行：
+Mock runs:
 
 ```bash
 python3 -m src.detection.yolo_detector --mock --output output/detections.json
 ```
 
-真实 YOLOv8 运行：
+Real YOLOV8 runs:
 
 ```bash
 python3 -m src.detection.yolo_detector --image path/to/library.jpg --model yolov8n.pt --output output/detections.json
 ```
 
-输出示例：
+Example of output:
 
 ```json
 {
@@ -34,7 +36,7 @@ python3 -m src.detection.yolo_detector --image path/to/library.jpg --model yolov
 }
 ```
 
-## Step 2：座位映射
+## Step 2: seat map
 
 ```bash
 python3 -m src.seat_mapping.mapper \
@@ -43,9 +45,9 @@ python3 -m src.seat_mapping.mapper \
   --output output/mapped_seats.json
 ```
 
-规则：检测框中心点落入座位 polygon，或检测框与座位 ROI 有足够重叠，即认为该检测属于该座位。
+Rule: The test box centre point falls into the seat polygon, or the test box overlaps sufficiently with the seat ROI, i.e. the test is considered to belong to the seat.
 
-## Step 3：状态机
+## Step 3: Status machine
 
 ```bash
 python3 -m src.state_machine.rules \
@@ -55,27 +57,27 @@ python3 -m src.state_machine.rules \
   --output output/seat_status.json
 ```
 
-状态规则：
+Status rules:
 
-- 有人：`OCCUPIED`，无人有物累计清零。
-- 无人有物且累计小于 20 分钟：`POSSIBLY_OCCUPIED`。
-- 无人有物且累计大于等于 20 分钟：`SUSPICIOUS`。
-- 无人无物：`FREE`。
+- People: `OCCUPIED`, unattended belongings cumulatively zero.
+- Unattended belongings and cumulatively less than 20 minutes: `POSSIBLY_OCCUPIED`.
+- Unattended belongings and cumulatively greater than or equal to 20 minutes: `SUSPICIOUS`.
+- No person or belongings: `FREE`.
 
-## Step 4：Dashboard
+## Step 4:Dashboard
 
 ```bash
 streamlit run src/dashboard/app.py
 ```
 
-Dashboard 读取：
+Dashboard reads:
 
 - `output/seat_status.json`
 - `output/crowd_status.json`
 
-页面默认 5 秒刷新。
+Page default of 5 seconds to refresh.
 
-## Step 5：人流统计
+## Step 5: ccupancy statistics
 
 ```bash
 python3 -m src.utils.crowding \
@@ -84,27 +86,27 @@ python3 -m src.utils.crowding \
   --output output/crowd_status.json
 ```
 
-拥挤等级：
+Congested level:
 
-- 使用率 < 40%：`low`
-- 使用率 < 75%：`medium`
-- 其余：`high`
+- Usage < 40%: `low`
+- Usage rate < 75%: `medium`
+- Remaining: `high`
 
-## 一键跑完整链路
+## One-inch full link.
 
 ```bash
 python3 -m src.main --mock
 ```
 
-为了演示 20 分钟规则，可以运行：
+To demonstrate the 20 minute rule, you can run:
 
 ```bash
 python3 -m src.main --mock --interval-minutes 20
 ```
 
-## 与现有对接文档的字段差异
+## Field differences from existing integration notess
 
-当前 MVP 使用需求里的大写状态值。若要对接现有 Redis/MySQL 文档，可做如下映射：
+The current MVP uses the uppercase state of the requirement. To connect the existing Redis/ MySQL documents, the following mapping can be made:
 
 - `FREE` -> `free`
 - `OCCUPIED` -> `occupied`

@@ -99,7 +99,7 @@ class DataService:
         return output
 
     def _csv_seats(self, floor: int | None = None) -> list[dict[str, Any]]:
-        path = Path(os.getenv("SEAT_STATUS_CSV", self.base_dir.parent / "图像算法" / "outputs" / "latest_seat_status.csv"))
+        path = Path(os.getenv("SEAT_STATUS_CSV", self.base_dir.parent / "vision" / "outputs" / "latest_seat_status.csv"))
         if not path.exists():
             return []
         layout = self._layout_fallback()
@@ -204,7 +204,7 @@ class DataService:
         except Exception as exc:
             warnings.append(f"mysql_unavailable:{type(exc).__name__}")
 
-        path = Path(os.getenv("GATE_LOG_CSV", self.base_dir.parent / "数据建设" / "Data Generator" / "output" / "gate_log_simulation.csv"))
+        path = Path(os.getenv("GATE_LOG_CSV", self.base_dir.parent / "data-engineering" / "data-generator" / "output" / "gate_log_simulation.csv"))
         if not path.exists():
             return {}, "unavailable", warnings + ["crowd_data_missing"]
         with path.open("r", encoding="utf-8-sig", newline="") as handle:

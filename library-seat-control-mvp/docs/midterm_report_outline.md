@@ -1,81 +1,81 @@
 # Midterm Report Outline
 
-本大纲用于整理课程中期报告。报告应明确说明：当前项目是课程 MVP 原型，Dashboard 使用 mock / 示例数据，尚未接入学校真实系统。
+This outline is used to organize the curriculum midterm report. The report should make it clear that the current project is the MVP prototype of the curriculum, that Dashboard uses mock/ illustrative data and has not yet been connected to the school real system.
 
 ## 1. Project Overview and Problem Statement
 
-### 1.1 项目背景
+### 1.1 Project background
 
-- 图书馆自习座位资源紧张。
-- 传统人工巡查难以及时发现长期占座、空座未释放等问题。
-- 智慧校园场景下，可以结合图像识别、座位映射和规则状态机，建立可解释的座位状态管理原型。
+- There is a strain on the library ' s self-study seating resources.
+- Traditional manual inspections have made it difficult to detect long-term issues such as the holding of empty seats in time.
+- The Smart Campus scenario allows for the establishment of an interpretable seating status management prototype in combination with image recognition, seat mapping and a rule-state machine.
 
-### 1.2 用户和利益相关方
+### 1.2 Users and stakeholders
 
-- 学生：希望快速查看空闲座位和区域拥挤程度。
-- 图书馆管理员：希望定位异常座位，辅助现场巡查。
-- 数据建设成员：负责后续数据字段、闸机数据、仓库结构适配。
-- 图像算法成员：负责检测模型、识别字段和摄像头视角适配。
-- 课程老师 / 导师：关注项目范围、技术路线、实现证据和伦理边界。
+- Students: Wish to quickly view the availability of vacant seats and regional overcrowding.
+- Librarian: Wants to locate unusual seats to assist on-site patrols.
+- Data-building member: responsible for follow-up data fields, entry data, warehouse structure.
+- Image Algorithms: Responsible for the detection of models, field identification and camera perspective.
+- Course teacher / mentor: Focus on project scope, technical route, achievement of evidence and ethical boundaries.
 
-### 1.3 核心痛点
+### 1.3 Core pain points
 
-- 空座与占座状态不可见。
-- 物品占座缺少可解释判断依据。
-- 不同摄像头坐标系不能直接合并。
-- 数据申请和隐私边界影响真实系统接入进度。
+- The empty seat is invisible with the seat holding.
+- Itemsseat holding lacked an explanatory basis for judgement.
+- Different camera coordinates cannot be combined directly.
+- Data requests and privacy borders affect the progress of real system access.
 
-### 1.4 项目范围
+### 1.4 Project scope
 
-- 当前阶段聚焦端到端 MVP。
-- 核心链路：检测结果 -> 座位映射 -> 状态机 -> Dashboard。
-- 不做生产级权限系统、真实 API、高并发服务或真实部署。
+- Current stage focus end to end of MVP.
+- Core link: test results - > seat map - > status machine - > Dashboard.
+- No production-level access systems, real API, high co-operation services or real deployment.
 
 ## 2. Requirements and Success Criteria
 
-### 2.1 学生端需求
+### 2.1 Student demand
 
-- 查看数据来源和更新时间。
-- 查看当前馆内人数、容量、空闲座位数和拥挤等级。
-- 查看楼层 / 区域概览。
-- 按楼层、区域、摄像头视角查看座位布局。
-- 不展示检测细节、原始图像和个人身份信息。
+- View data sources and updates.
+- Read the current number of people, capacity, number of vacant seats and overcrowding levels in the library.
+- View the floor/ regional overview.
+- Seat layouts are viewed from the point of view of floor, region, camera.
+- No test details, original images or personal identity information are displayed.
 
-### 2.2 管理员端需求
+### 2.2 Admin-end needs
 
-- 查看异常座位统计。
-- 查看 `POSSIBLY_OCCUPIED` 和 `SUSPICIOUS` 座位列表。
-- 选择异常座位后定位到对应 `floor + zone + camera_id` 布局图。
-- 查看检测依据，例如是否有人、是否有物、无人有物持续时间。
-- 当前阶段不实现管理员操作按钮和处理闭环。
+- View the abnormal seat count.
+- See the list of seats `POSSIBLY_OCCUPIED` and `SUSPICIOUS`.
+- Select an abnormal seat to position the corresponding `floor + zone + camera_id` layout.
+- Check the basis of the tests, e.g., if there is a person, if there is anything, and if the duration of the tests is unattended.
+- The Administrator Operator buttons and processing rings are not implemented at this stage.
 
-### 2.3 非功能需求
+### 2.3 Non-functional requirements
 
-- 使用 Python / Streamlit / JSON / CSV 保持 MVP 简单可运行。
-- 不依赖复杂后端和数据库。
-- 不伪造真实数据、不伪造预测、不展示个人身份信息。
-- 测试覆盖字段兼容、异常数据、polygon 分组和管理员异常排序。
+- Use Python / Streamlit / JSON / CSV to keep MVP simple to run.
+- Do not rely on complex backends and databases.
+- It does not forge real data, it does not forge predictions, it does not display personal identity information.
+- Tests cover field compatibility, anomaly data, polygon grouping and administrator abnormal sorting.
 
-### 2.4 成功指标
+### 2.4 Success indicators
 
-- 能运行 Dashboard。
-- 能展示学生视图和管理员视图。
-- 能从统一数据层读取座位、人流和布局数据。
-- 能通过自动测试和编译检查。
-- 能提供可追溯 evidence。
+- Can run Dashboard.
+- You can display the student view and the administrator view.
+- You can read seating, occupancy and layout data from the Unified Data Layer.
+- It can be checked through automatic testing and compilation.
+- Can provide retroactive access.
 
 ## 3. Technical Approach and Architecture
 
-### 3.1 总体技术路线
+### 3.1 General technical route
 
-- Python 作为核心开发语言。
-- YOLOv8 / mock 检测作为 detection 层。
-- Polygon ROI 作为 seat mapping 层。
-- 规则状态机作为座位状态判断核心。
-- CSV / JSON 作为 MVP 数据载体。
-- Streamlit 作为前端 Dashboard。
+- Python as the core development language.
+- YOLOv8 / mock Detects as level detection.
+- Polygon ROI as SeatMapping Layer.
+- The rule-state machine is the core of the seating status judgement.
+- CSV / JSON as MVP data carrier.
+- Streamlit as dashboard Dashboard.
 
-### 3.2 数据流
+### 3.2 Data flows
 
 ```text
 image/mock detection
@@ -88,7 +88,7 @@ image/mock detection
   -> Streamlit Dashboard
 ```
 
-人流链路：
+ccupancy link:
 
 ```text
 gate_flow.csv/mock crowd data
@@ -97,158 +97,158 @@ gate_flow.csv/mock crowd data
   -> crowd metrics and trend chart
 ```
 
-### 3.3 YOLO / CV 识别链路
+### 3.3 YOLO / CV identification link
 
-- 目标类别包括人、书包、电脑、书本、水杯等。
-- 当前 MVP 支持 mock 检测输出，也保留 YOLOv8 调用入口。
-- 中期阶段不声称已经完成真实环境模型训练或上线部署。
+- Target categories include people, school bags, computers, books, water cups, etc.
+- The current MVP supports the mock detection output and also maintains the YOLOv8 call entrance.
+- Midterm does not claim to have completed training in or on-line deployment of a real environmental model.
 
 ### 3.4 Polygon seat mapping
 
-- 每个座位使用唯一 `seat_id`。
-- 每个座位具有 polygon / ROI。
-- 坐标系按 `floor + zone + camera_id` 分组。
-- 不同 `camera_id` 的 polygon 不混合绘制。
+- Use only `seat_id` for each seat.
+- Each seat has a polygon/ ROI.
+- The coordinates are grouped by `floor + zone + camera_id`.
+- Different `camera_id` polygon does not mix drawing.
 
-### 3.5 状态机
+### 3.5 Status machines
 
-- `FREE`：无人无物。
-- `OCCUPIED`：有人。
-- `POSSIBLY_OCCUPIED`：有物无人但未达到阈值。
-- `SUSPICIOUS`：有物无人持续时间达到规则阈值。
-- `UNAVAILABLE`：不可用座位。
+- `FREE`: no person or belongings.
+- `OCCUPIED`: There's someone.
+- `POSSIBLY_OCCUPIED`: There is nothing but a threshold.
+- `SUSPICIOUS`: Nothing lasts long enough to reach the rule threshold.
+- `UNAVAILABLE`: No seats available.
 
-### 3.6 人流分析
+### 3.6 ccupancy analysis
 
-- 当前使用模拟闸机 / crowd JSON。
-- 输出当前人数、容量、拥挤等级、历史趋势。
-- 没有真实 `forecast_30m` 时显示“预测数据暂不可用”。
+- Current use of simulated entry dates/crowd JSON.
+- Output of current population, capacity, crowding levels, historical trends.
+- There is no real `forecast_30m` display of “projected data not available for the time being”.
 
 ### 3.7 Streamlit Dashboard
 
-- `app.py` 负责页面组织。
-- `data_provider.py` 负责数据读取、兼容和校验。
-- `components.py` 负责学生视图和管理员视图。
-- `seat_layout.py` 负责安全 SVG / polygon 座位图。
-- `styles.py` 负责状态文案和颜色。
+- `app.py` Responsible for page organization.
+- `data_provider.py` is responsible for data reading, compatibility and validation.
+- `components.py` is responsible for student viewing and administrator viewing.
+- `seat_layout.py` is responsible for the SVG / polygon seating chart.
+- `styles.py` is responsible for status files and colours.
 
-### 3.8 为什么当前 MVP 使用 Python
+### 3.8 Why is the current MVP using Python
 
-- 与 YOLOv8、OpenCV、数据处理生态兼容。
-- Streamlit 能快速形成可演示 Dashboard。
-- JSON / CSV 能降低数据依赖，便于课程中期展示。
-- 避免过早引入 Java、微服务、权限系统和数据库复杂度。
+- Eco-compatibility with YOLOv8, OpenCV, Data Processing.
+- Streadlit can quickly form a demonstration of Dashboard.
+- JSON / CSV reduces data dependence and facilitates the course mitterm presentation.
+- Avoiding premature introduction of Java, micro-services, access systems and database complexity.
 
 ## 4. Progress and Implemented Work
 
 ### 4.1 PRD
 
-- 已形成 MVP 目标、范围、非目标和验收标准。
-- 证据：`docs/PRD.md`。
+- MVP objectives, scope, non-targets and acceptance criteria have been developed.
+- Evidence: `docs/PRD.md`.
 
-### 4.2 数据申请
+### 4.2 Data requests
 
-- 已有数据请求 / 对接类文档。
-- 证据：`相关文档/智慧校园_数据请求文档.md`、`模块对接说明.md`。
-- 提交前需确认是否允许纳入仓库或报告附件。
+- There is a data request / integration class document.
+- Evidence: `Smart Campus Data Request (internal, not included)`, `INTEGRATION.md`.
+- Prior to submission, confirmation is required as to whether inclusion in the warehouse or annex to the report is permitted.
 
-### 4.3 技术调查
+### 4.3 Technical survey
 
-- 已形成技术说明。
-- 证据：`docs/TECH.md`。
+- A technical description has been developed.
+- Evidence: `docs/TECH.md`.
 
-### 4.4 数据适配层
+### 4.4 Data Compatibility Layer
 
-- 已实现 `data_provider.py`。
-- 支持字段兼容、错误与警告、polygon 合并、`camera_id` 补齐。
+- Achieved `data_provider.py`.
+- Supports field compatibility, error and warning, polygon merge, `camera_id` completion.
 
-### 4.5 学生视图
+### 4.5 Student View
 
-- 已实现数据状态、核心指标、区域概览、座位布局和人流趋势。
+- Status of data, core indicators, regional overviews, seating layouts and occupancy trends achieved.
 
-### 4.6 管理员视图
+### 4.6 Administrator View
 
-- 已实现基础查看与定位能力。
-- 不实现管理员操作按钮和假处理状态。
+- Basic viewing and positioning capabilities have been achieved.
+- Do not perform administrator operation buttons and fake processing.
 
-### 4.7 Polygon 座位图
+### 4.7 Polygon Seat Chart
 
-- 已按 `floor + zone + camera_id` 分组。
-- 已使用 SVG `viewBox` 自适应坐标范围。
-- 已对外部文本做转义，不展示原始摄像头图像。
+- Grouped by `floor + zone + camera_id`.
+- SVG `viewBox` has been used to adapt to the coordinates range.
+- External text has been transposed and no original camera images are displayed.
 
-### 4.8 测试
+### 4.8 Tests
 
-- 已有 50 个 unittest 用例。
-- 覆盖数据兼容、crowd 边界、polygon、安全 SVG、学生视图聚合、管理员异常逻辑。
+- There are already 50 examples.
+- Covers data compatibility, Crowd boundary, polygon, secure SVG, student view aggregation, administrator anomaly logic.
 
-### 4.9 README 和验收文档
+### 4.9 README and acceptance documents
 
-- 已更新 README。
-- 已生成前端验收报告、evidence package 和 Git 安全检查清单。
+- Updated README.
+- A Dashboard acceptance report, video package and Git security check list have been generated.
 
 ## 5. Evidence and Evaluation
 
-### 5.1 截图证据
+### 5.1 Interceptive evidence
 
-- 待人工补充学生端和管理员端截图。
-- 清单见 `docs/evidence/manual_capture_checklist.md`。
+- The student end and administrator end screen are to be supplemented manually.
+- For the list, see `docs/evidence/manual_capture_checklist.md`.
 
-### 5.2 测试结果
+### 5.2 Test results
 
 - `python3 -m unittest discover`
-- 当前结果记录在 `docs/final_midterm_check.md`。
+- The current results are recorded at `docs/final_midterm_check.md`.
 
-### 5.3 前端验收报告
+### 5.3 Dashboard Receiving and Inspection Report
 
-- 证据：`docs/frontend_acceptance_report.md`。
+- Evidence: `docs/frontend_acceptance_report.md`.
 
-### 5.4 OpenCV baseline / 技术调查结论
+### 5.4 OpenCV baseline / technical survey findings
 
-- 当前技术路线保留 OpenCV / YOLOv8。
-- 中期报告中应谨慎表述为“技术路线和 MVP 接口已准备”，不声称完成真实模型训练。
+- OpenCV / YOLOv8 is reserved for the current technical route.
+- The midterm report should be carefully described as “technology route and MVP interface ready” and does not claim to have completed real model training.
 
-### 5.5 当前 MVP 效果
+### 5.5 Current MVP Effects
 
-- 已能运行 Streamlit Dashboard。
-- 已能展示座位状态、区域概览、polygon 布局、人流趋势和管理员异常定位。
-- 当前效果基于 mock / 示例数据。
+- Can run Streamlit Dashboard.
+- The seating status, regional overview, polygon layout, occupancy trends and ad hoc location of managers have been demonstrated.
+- The current effect is based on mock/ example data.
 
 ## 6. Challenges, Risks, and Limitations
 
-- 数据申请不确定性。
-- 摄像头图像涉及隐私和数据合规。
-- mock 数据不能代表真实业务分布。
-- 未接入真实 API 和数据库。
-- 无管理员处理闭环。
-- 无真实 `forecast_30m`。
-- YOLO 模型在真实图书馆环境中的泛化能力仍需验证。
-- 不同摄像头坐标系需要严格按 `camera_id` 隔离。
+- Uncertainties in data requests.
+- Camera images relate to privacy and data compliance.
+- mock data does not represent real business distribution.
+- Could not close temporary folder: %s
+- No administrator handles closed loops.
+- No real `forecast_30m`.
+- The generalization capacity of the YOLO model in the real library environment still needs to be validated.
+- Different camera coordinates need to be strictly isolated by `camera_id`.
 
 ## 7. Plan to Final Delivery
 
-- 获取合规数据或确认可用的脱敏示例数据。
-- 用真实检测输出替换 mock 检测结果。
-- 训练、校准或评估 YOLO 检测效果。
-- 接入真实或更接近真实的闸机数据。
-- 决定是否实现 `forecast_30m`，避免伪造预测。
-- 决定是否做管理员处理闭环，若做则先定义后端字段。
-- 准备最终 Demo 截图、录屏和讲稿。
+- Obtain compliance data or confirm available de-sensitization examples.
+- Replace the mock test results with a real test output.
+- Training, calibration or assessment of the effectiveness of YOLO testing.
+- Access to real or near-real entry data.
+- Whether or not to achieve `forecast_30m` and avoid falsifying forecasts.
+- Determines whether to be an administrator to handle the closed loop or, if so, to define the backend field.
+- Prepare final Demo screenshots, videos and speeches.
 
 ## 8. Team Roles and Individual Contributions
 
-报告中可使用以下结构，但最终内容必须由团队人工确认：
+The following structure could be used in the report, but the final content would have to be a team review:
 
-- 周煜航：待确认具体角色与交付物。
-- 李明泽：待确认具体角色与交付物。
-- 朱昱洁：待确认具体角色与交付物。
-- 课程老师 / 导师支持：需求边界、数据合规和技术路线指导。
+- Yuhang Zhou: Specific roles and deliverables to be identified.
+- Mingze Li: Specific roles and deliverables to be identified.
+- Yujie Zhu: Specific roles and deliverables to be identified.
+- Course teacher/ mentor support: demand boundaries, data compliance and technical route guidance.
 
-贡献表模板见 `docs/contribution_table_template.md`。
+The contribution sheet template is available at `docs/contribution_table_template.md`.
 
 ## 9. AI / Tool-use Disclosure
 
-- 使用 ChatGPT / Codex 辅助项目讨论、文档整理、代码生成、测试生成和前端重构建议。
-- AI 输出经过人工审查、单元测试、编译检查、健康检查和禁止项搜索。
-- 团队不把 AI 输出直接当作未经验证的事实。
-- disclosure 草稿见 `docs/ai_tool_use_disclosure.md`。
+- Use ChatGPT / Codex to discuss, document, code generation, test generation, and dashboard restructuring proposals.
+- AI Output has been manually reviewed, cell tested, compiled and examined, health check and forbidden item search.
+- Team does not consider AI output directly as unverified fact.
+- A draft of the disclosure is available at `docs/ai_tool_use_disclosure.md`.

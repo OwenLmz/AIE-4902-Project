@@ -142,7 +142,7 @@ def inject_global_styles() -> None:
         .workspace-frame {
             margin-top: 10px;
         }
-        div[data-testid="stColumn"]:has([role="radiogroup"][aria-label="功能导航"]) {
+        div[data-testid="stColumn"]:has([role="radiogroup"]:is([aria-label="Navigation"], [aria-label="功能导航"])) {
             background: linear-gradient(180deg, #111827 0%, #152033 100%) !important;
             border: 1px solid #263241 !important;
             border-radius: 14px !important;
@@ -150,13 +150,13 @@ def inject_global_styles() -> None:
             min-height: 500px;
             box-shadow: 0 18px 34px rgba(15, 23, 42, 0.18) !important;
         }
-        div[data-testid="stColumn"]:has([role="radiogroup"][aria-label="功能导航"]) [data-testid="stVerticalBlockBorderWrapper"] {
+        div[data-testid="stColumn"]:has([role="radiogroup"]:is([aria-label="Navigation"], [aria-label="功能导航"])) [data-testid="stVerticalBlockBorderWrapper"] {
             background: transparent !important;
             border: 0 !important;
             box-shadow: none !important;
             padding: 0 !important;
         }
-        div[data-testid="stColumn"]:has([role="radiogroup"][aria-label="功能导航"]) * {
+        div[data-testid="stColumn"]:has([role="radiogroup"]:is([aria-label="Navigation"], [aria-label="功能导航"])) * {
             color: #e5e7eb;
         }
         div[data-testid="stColumn"]:has(.module-heading) {
@@ -228,21 +228,21 @@ def inject_global_styles() -> None:
             background: var(--library-green-soft);
             box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
         }
-        div[role="radiogroup"]:not([aria-label="功能导航"]) label > div:first-child {
+        div[role="radiogroup"]:not(:is([aria-label="Navigation"], [aria-label="功能导航"])) label > div:first-child {
             display: none !important;
         }
-        div[role="radiogroup"]:not([aria-label="功能导航"]) label > input {
+        div[role="radiogroup"]:not(:is([aria-label="Navigation"], [aria-label="功能导航"])) label > input {
             opacity: 0 !important;
             position: absolute !important;
             pointer-events: none !important;
         }
-        div[role="radiogroup"]:not([aria-label="功能导航"]) label {
+        div[role="radiogroup"]:not(:is([aria-label="Navigation"], [aria-label="功能导航"])) label {
             min-height: 42px;
             align-items: center;
             justify-content: center;
             color: #344054 !important;
         }
-        div[role="radiogroup"]:not([aria-label="功能导航"]) label p {
+        div[role="radiogroup"]:not(:is([aria-label="Navigation"], [aria-label="功能导航"])) label p {
             color: #344054 !important;
             font-weight: 700;
         }
@@ -263,18 +263,18 @@ def inject_global_styles() -> None:
         div[role="radiogroup"][aria-label="Language"] label p {
             white-space: nowrap !important;
         }
-        div[role="radiogroup"]:not([aria-label="功能导航"]) label:has(input:checked) {
+        div[role="radiogroup"]:not(:is([aria-label="Navigation"], [aria-label="功能导航"])) label:has(input:checked) {
             border-color: #7dd3ac !important;
             background: var(--library-green-soft) !important;
             box-shadow: 0 6px 16px rgba(36, 116, 90, 0.12) !important;
         }
-        div[role="radiogroup"]:not([aria-label="功能导航"]) label:has(input:checked) p {
+        div[role="radiogroup"]:not(:is([aria-label="Navigation"], [aria-label="功能导航"])) label:has(input:checked) p {
             color: var(--library-green-dark) !important;
         }
-        div[role="radiogroup"][aria-label="功能导航"] {
+        div[role="radiogroup"]:is([aria-label="Navigation"], [aria-label="功能导航"]) {
             gap: 10px !important;
         }
-        div[role="radiogroup"][aria-label="功能导航"] label {
+        div[role="radiogroup"]:is([aria-label="Navigation"], [aria-label="功能导航"]) label {
             display: flex;
             min-height: 46px;
             align-items: center;
@@ -284,28 +284,28 @@ def inject_global_styles() -> None:
             padding: 12px 14px !important;
             border-radius: 12px !important;
         }
-        div[role="radiogroup"][aria-label="功能导航"] label > div:first-child {
+        div[role="radiogroup"]:is([aria-label="Navigation"], [aria-label="功能导航"]) label > div:first-child {
             display: none !important;
         }
-        div[role="radiogroup"][aria-label="功能导航"] label > input {
+        div[role="radiogroup"]:is([aria-label="Navigation"], [aria-label="功能导航"]) label > input {
             opacity: 0 !important;
             position: absolute !important;
             pointer-events: none !important;
         }
-        div[role="radiogroup"][aria-label="功能导航"] label p {
+        div[role="radiogroup"]:is([aria-label="Navigation"], [aria-label="功能导航"]) label p {
             color: #d1d5db !important;
             font-weight: 700;
         }
-        div[role="radiogroup"][aria-label="功能导航"] label:hover {
+        div[role="radiogroup"]:is([aria-label="Navigation"], [aria-label="功能导航"]) label:hover {
             border-color: #3d4b60 !important;
             background: #202c3d !important;
         }
-        div[role="radiogroup"][aria-label="功能导航"] label:has(input:checked) {
+        div[role="radiogroup"]:is([aria-label="Navigation"], [aria-label="功能导航"]) label:has(input:checked) {
             border-color: #7dd3ac !important;
             background: linear-gradient(135deg, #24745a 0%, #1f5d49 100%) !important;
             box-shadow: inset 4px 0 0 #a7f3d0, 0 10px 20px rgba(0, 0, 0, 0.20) !important;
         }
-        div[role="radiogroup"][aria-label="功能导航"] label:has(input:checked) p {
+        div[role="radiogroup"]:is([aria-label="Navigation"], [aria-label="功能导航"]) label:has(input:checked) p {
             color: #ffffff !important;
         }
         .module-heading {
@@ -1420,6 +1420,9 @@ def _crowd_axis_ticks(
 
 
 def _build_static_crowd_trend_chart(trend: dict[str, Any]) -> str:
+    language = current_language()
+    chart_label = "图书馆人流趋势" if language == "zh" else "Library occupancy trend"
+    capacity_label = "容量" if language == "zh" else "Capacity"
     rows = trend.get("rows") or []
     width = 900
     height = 210
@@ -1433,7 +1436,8 @@ def _build_static_crowd_trend_chart(trend: dict[str, Any]) -> str:
     people_values = [_to_float(row.get("历史馆内人数")) for row in rows]
     people_values = [value for value in people_values if value is not None]
     if not rows or not people_values:
-        return "<div class='section-note'>暂无人流历史数据</div>"
+        empty = "暂无人流历史数据" if language == "zh" else "No occupancy history available"
+        return f"<div class='section-note'>{empty}</div>"
 
     capacity_values = [
         _to_float(row.get("容量参考线"))
@@ -1530,14 +1534,15 @@ def _build_static_crowd_trend_chart(trend: dict[str, Any]) -> str:
     capacity_line = ""
     if trend.get("has_capacity_line") and capacity_values:
         capacity = capacity_values[0]
+        capacity_title = f"容量参考线：{int(capacity)} 人" if language == "zh" else f"Capacity reference: {int(capacity)} people"
         y = y_at(capacity)
         capacity_line = (
             f"<line x1='{padding_left}' y1='{y:.1f}' x2='{width - padding_right}' y2='{y:.1f}' "
             "stroke='#93c5fd' stroke-width='2' stroke-dasharray='6 5'>"
-            f"<title>容量参考线：{int(capacity)} 人</title>"
+            f"<title>{capacity_title}</title>"
             "</line>"
             f"<text x='{width - padding_right}' y='{max(y - 8, padding_top + 10):.1f}' text-anchor='end' "
-            "font-size='12' fill='#2563eb'>容量</text>"
+            f"font-size='12' fill='#2563eb'>{capacity_label}</text>"
         )
 
     circles = []
@@ -1576,7 +1581,7 @@ def _build_static_crowd_trend_chart(trend: dict[str, Any]) -> str:
 
     return (
         "<div style='width:100%; overflow:visible;'>"
-        f"<svg viewBox='0 0 {width} {height}' role='img' aria-label='图书馆人流趋势' "
+        f"<svg viewBox='0 0 {width} {height}' role='img' aria-label='{chart_label}' "
         "style='width:100%; height:210px; display:block; touch-action:pan-y;'>"
         "<style>"
         ".crowd-tooltip{display:none;pointer-events:none;}"
@@ -1781,7 +1786,7 @@ def _render_left_navigation(labels: list[str], admin_mode: bool) -> str:
     current = st.session_state.get(session_key, labels[0])
     index = labels.index(current) if current in labels else 0
     selected = st.radio(
-        "功能导航",
+        "功能导航" if current_language() == "zh" else "Navigation",
         labels,
         index=index,
         key=session_key,

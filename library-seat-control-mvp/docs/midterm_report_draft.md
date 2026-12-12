@@ -1,123 +1,123 @@
-# 智慧校园图书馆智能位控系统中期报告草稿
+# Smart CampusLibrary Seat Management System Draft report
 
-日期：2026-06-26
+Date: 2026-06-26
 
-## 1. 项目概述
+## 1. Project overview
 
-本项目面向智慧校园场景，目标是构建一个“图书馆智能位控系统”的课程 MVP 原型。项目关注的问题是：图书馆自习座位资源有限，但学生常常难以及时知道哪些座位真正空闲，管理员也难以及时识别长期有物无人、疑似占座的情况。
+The project is oriented towards the Smart Campus scene and aims to build a prototype MVP course “Library Seat Management System”. The project concerns that library seating is limited, but students often have difficulty knowing which seats are really free in time, and that managers are unable to identify long-term unincorporated, sub-holding.
 
-当前项目不追求生产级系统，而是验证一条可运行的数据闭环：
+The current project does not pursue production-level systems, but rather validates a functional data closed ring:
 
 ```text
-图像或 mock 检测结果 -> 座位映射 -> 座位状态机 -> 人流分析 -> Streamlit Dashboard
+Image or mock detection - >seat state map - > occupancy analysis - > Streamlit dashboard
 ```
 
-系统核心不是单独训练模型，而是将 AI 检测、座位空间映射、时序规则和前端可视化连接起来。当前 Dashboard 使用 mock / 示例数据进行原型验证，尚未接入学校真实摄像头、真实闸机系统或真实后端 API。
+The core of the system is not a stand-alone training model, but connects AI testing, seat space mapping, time-series rules, and dashboard visualization. The current Dashboard validates prototypes using mock / example data, but has not yet accessed the school real camera, the realentry system or the real backend API.
 
-## 2. 需求与成功标准
+## 2. Needs and success criteria
 
-学生端主要需求是快速查看图书馆座位状态，包括当前馆内人数、图书馆容量、空闲座位数、拥挤等级、楼层区域概览和座位布局图。学生端不展示检测细节，不展示摄像头原图，不展示个人身份信息。
+The main needs of the student side are to quickly view the seating status of the library, including the current number of people in the library, library capacity, the number of vacant seats, crowding class, an overview of the floor area and seating layout.
 
-管理员端当前定位为“查看与定位”基础版，主要需求是查看暂不可用和疑似占座座位，选择异常座位后定位到对应楼层、区域和摄像头视角下的 Polygon 座位图，并查看检测依据，例如是否检测到人、是否检测到物品、无人有物持续时间和最后更新时间。
+The administrator ' s end is currently positioned as the View and Position base version. The main requirements are to look at the temporarily unavailable seat holding, to locate the Polygon seating chart following the selection of the abnormal seating to the appropriate floor, area and camera view, and to see the basis of the test, such as whether a person is detected, objects are detected, duration of unattended belongings and last update time.
 
-当前阶段明确不实现管理员确认占座、标记误判、暂不处理、操作日志和处理状态，因为这些功能需要真实后端字段和持久化设计支持。为了避免误导，本 MVP 不在前端伪造这些处理结果。
+At the current stage, it is clear that the administrator's confirmation of Seat holding, marking error, suspense, operating logs and processing states will not be achieved, as these functions require real back-end fields and durable design support. In order to avoid misleading, this MVP does not falsify these treatments in Dashboard.
 
-本阶段成功标准包括：
+The criteria for success at this stage include:
 
-- Dashboard 可以运行；
-- 学生视图和管理员视图均可展示；
-- 数据通过统一 `data_provider.py` 进入页面；
-- 不显示无意义指标、随机业务数据、假处理状态和敏感信息；
-- 自动测试、编译检查和 Streamlit 健康检查通过；
-- 中期 evidence 可追溯到代码、文档、测试或截图。
+- Dashboard can run;
+- Both the student view and the administrator's view can be displayed;
+- Data enters the page by unifying `data_provider.py`;
+- Do not show meaningless indicators, random business data, false processing status and sensitive information;
+- Automatic testing, compilation and examination of Streamlit ' s health pass;
+- Midterm experience can be traced back to code, document, test or screenshot.
 
-## 3. 技术路线与系统架构
+## 3. Technical route and system architecture
 
-项目采用 Python 为主的 MVP 技术路线。检测层使用 YOLOv8 / mock 检测，座位映射使用 `seat_id + polygon`，座位状态判断使用规则状态机，人流统计使用模拟闸机数据或 crowd JSON，前端展示使用 Streamlit。
+The project uses a MVP technical route dominated by Python. The test layer uses YOLOv8/mock tests, seat mapping uses `seat_id + polygon`, seat status determination uses a rule-state machine, Occupancy uses simulation data or Crowd JSON, dashboard displays use Streamlit.
 
-当前项目结构如下：
+The current project structure is as follows:
 
-- `src/detection/`：检测逻辑，支持 YOLOv8 和 mock 输出；
-- `src/seat_mapping/`：座位映射逻辑；
-- `src/state_machine/`：座位状态机；
-- `src/utils/`：IO 和人流统计；
-- `src/dashboard/`：Streamlit Dashboard；
-- `tests/`：自动测试；
-- `docs/`：PRD、技术说明、验收与中期报告材料。
+- `src/detection/`: detection logic, supporting YOLOv8 and mock output;
+- `src/seat_mapping/`: seat map logic;
+- `src/state_machine/`: seat state machine;
+- `src/utils/`: IO and Occupancy statistics;
+- `src/dashboard/`:Streamlit Dashboard;
+- `tests/`: Automatic testing;
+- `docs/`: PRD, technical note, acceptance and midterm report.
 
-数据流上，检测结果会先输出为 JSON，再经过座位映射得到每个座位的检测情况。状态机根据“是否有人”“是否有物品”“无人有物持续时间”等信息输出座位状态。Dashboard 通过 `data_provider.py` 读取 `output/seat_status.json`、`output/crowd_status.json` 和 `src/data/seats.json`，统一字段后再交给页面组件展示。
+On the data stream, the results will be sent to JSON, which will then be mapped by the seat. The status machine will output the seat status according to information such as "Is there an item ", "unatended belongings ". Dashboard will read `output/seat_status.json`, `output/crowd_status.json` and `src/data/seats.json` by `data_provider.py` and then send it to the page assembly for presentation.
 
-座位布局图使用 Polygon 绘制。由于不同摄像头的图像坐标系不同，当前实现按 `floor + zone + camera_id` 分组渲染，避免把不同摄像头的 polygon 强行合并到同一坐标系中。
+The seating layout is drawn using Polygon. Because of the different image coordinates of different cameras, it is currently being rendered in `floor + zone + camera_id` groups to avoid forced consolidation of the polygon of different cameras into the same system.
 
-## 4. 当前已完成工作
+## 4. Current Completed Tasks
 
-### 4.1 PRD 与技术文档
+### 4.1 PRD and Technical Documents
 
-项目已形成 MVP PRD 和技术说明，明确了项目目标、非目标、状态机规则和运行方式。对应证据包括 `docs/PRD.md` 和 `docs/TECH.md`。
+The project has resulted in a MVP PRD and a technical description that identifies the project objectives, non-targets, status rules and operating modalities. Corresponding evidence includes `docs/PRD.md` and `docs/TECH.md`.
 
-### 4.2 数据适配层
+### 4.2 Data Compatibility Layer
 
-Dashboard 数据统一层位于 `src/dashboard/data_provider.py`。该模块负责读取座位状态、人流状态和座位布局数据，并统一字段模型。它支持旧字段兼容，例如 `object_unattended_minutes`、`suspect_duration`、`latest.total_in_library` 和 `current_num`。它也会返回 `errors` 和 `warnings`，避免页面在数据缺失或异常时显示误导性默认值。
+The Dashboard Data Harmonization Layer is located at `src/dashboard/data_provider.py`. The module is responsible for reading seat status, occupancy status and seat layout data, and for harmonizing field models. It supports old field compatibility, such as `object_unattended_minutes`, `suspect_duration`, `latest.total_in_library` and `current_num`. It also returns `errors` and `warnings` to avoid displaying misleading default values on pages when data is missing or abnormal.
 
-### 4.3 学生视图
+### 4.3 Student View
 
-学生视图已实现数据来源状态、核心指标、楼层与区域概览、楼层 / 区域筛选、Polygon 座位布局、人流趋势图和座位列表预览。学生端只显示对学生有意义的信息，不显示 `has_person`、`has_object`、`unattended_minutes`、polygon 原始坐标或个人身份信息。
+The student view has achieved data source status, core indicators, floor and regional overviews, floor / regional screening, Polygon seating layout, occupancy trend chart and seating list preview. The student side shows only meaningful information for students and does not show `has_person`, `has_object`, `unattended_minutes`, polygon original coordinates or personal identity information.
 
-### 4.4 管理员视图
+### 4.4 Administrator View
 
-管理员视图已实现基础查看与定位能力。当前页面包括管理员状态区、管理概览、异常座位列表、异常座位选择器、Polygon 高亮定位图和异常座位详情。异常列表只包含 `POSSIBLY_OCCUPIED` 和 `SUSPICIOUS`，并按疑似占座优先、无人有物持续时间更长优先、更新时间更新优先排序。
+The administrator view has achieved basic viewing and positioning capability. The current page includes the administrator status area, management overview, abnormal seating list, abnormal seating selection, Polygon Highlight Positioning Chart and abnormal seating details. The abnormal list contains only `POSSIBLY_OCCUPIED` and `SUSPICIOUS` and updates the order of preference according to priority given to maintained sea holding, unattended priorities for longer periods of time and updates.
 
-管理员视图不包含确认占座、标记误判、暂不处理等操作按钮，也不生成 `processing_status`、`action_result`、`operator`、`admin_note` 等假字段。
+The administrator view does not contain operational buttons to confirm Seat holding, mark miscalculation, suspension, etc., nor does it generate false fields such as `processing_status`, `action_result`, `operator`, `admin_note`.
 
-### 4.5 Polygon 座位布局
+### 4.5 Polygon Seat Layout
 
-Polygon 座位布局由 `src/dashboard/seat_layout.py` 生成。该模块会校验 polygon 至少包含三个有效坐标点，对外部文本进行 HTML 转义，使用 SVG `viewBox` 自动适配坐标范围，并同时用颜色和文字表达座位状态。页面不展示原始摄像头图像，也不展示 polygon 原始坐标。
+Polygon's seat layout is generated by `src/dashboard/seat_layout.py`. The module verifies that polygon contains at least three valid coordinates, transposes the external text to HTML, uses the SVG `viewBox` automatic alignment range and expresses the seating status in colour and text. The page does not display original video of the camera or the original polygon coordinates.
 
-### 4.6 测试与验收
+### 4.6 Testing and acceptance
 
-当前项目已有 50 个 unittest 测试，覆盖数据字段兼容、拥挤等级边界、无效容量、文件不存在、JSON 损坏、polygon 合并、不同 `camera_id` 分组、未知状态、学生端区域概览、管理员异常统计和排序等逻辑。
+The current project has 50 tests covering data field compatibility, crowded level boundaries, invalid capacity, non-existent files, JSON damage, polygon merger, different `camera_id` subgroups, unknown status, student-end overview, administrator anomaly statistics and sequencing logic.
 
-前端验收报告位于 `docs/frontend_acceptance_report.md`，中期证据包位于 `docs/midterm_evidence_package.md`。
+The dashboard acceptance report is at `docs/frontend_acceptance_report.md` and the evidence package at `docs/midterm_evidence_package.md`.
 
-## 5. Evidence 与评估结果
+## 5. Evidence and the assessment
 
-当前 evidence 包括：
+Current audience includes:
 
-- PRD：`docs/PRD.md`
-- 技术说明：`docs/TECH.md`
-- 前端验收报告：`docs/frontend_acceptance_report.md`
-- Step 3A 管理员视图核验：`step3a-verification.md`
-- 中期 evidence package：`docs/midterm_evidence_package.md`
-- README：`README.md`
-- 自动测试：`tests/`
-- Git 安全检查：`docs/git_safety_checklist.md`
+- PRD:`docs/PRD.md`
+- Technical Note: `docs/TECH.md`
+- Dashboard Receiving and Inspection Report: `docs/frontend_acceptance_report.md`
+- Step 3A Administrator View Validation: `step3a-verification.md`
+- Mine experience package: `docs/midterm_evidence_package.md`
+- README:`README.md`
+- Automatic test: `tests/`
+- Git security check: `docs/git_safety_checklist.md`
 
-最终中期检查结果记录在 `docs/final_midterm_check.md`。当前测试、编译和 Streamlit 健康检查均通过。
+The final results of the midterm check are recorded at `docs/final_midterm_check.md`. Current tests, compilations, and Streamlit health checks are passed.
 
-截图和录屏仍需人工补充。截图应覆盖学生端核心指标、区域概览、Polygon 座位布局、人流趋势，以及管理员端管理概览、异常列表、高亮定位和异常详情。录屏应展示从学生视图到管理员视图的完整 Dashboard 操作流程，并说明当前系统不展示原始图像、不识别个人身份、不提供管理员处理按钮。
+The screenshot should cover the core student-end indicators, the regional overview, the Polygon seating layout, the occupancy trend, as well as the administrator-side management overview, the anomaly list, the high-lighted positioning and unusual details. The screen should display the full Dashboard operating process from the student view to the administrator's view and indicate that the current system does not display original images, does not identify individuals, and does not provide administrator processing buttons.
 
-## 6. 挑战、风险与限制
+## 6. Challenges, risks and constraints
 
-当前最大限制是数据仍为 mock / 示例数据，不能代表真实图书馆环境。学校真实摄像头和闸机数据涉及隐私、数据权限和安全边界，需要在合规前提下获取或使用脱敏数据。
+The greatest limitation is that the data are still mock/ example data that do not represent the real library environment. School real cameras and entry Gates data relate to privacy, data access and security boundaries, and need to be accessed or used in compliance.
 
-图像识别方面，YOLOv8 在真实图书馆环境中的效果还需要进一步验证，特别是遮挡、视角变化、物品类别相似、光照变化等情况。座位映射方面，不同摄像头坐标系必须严格隔离，不能将不同 `camera_id` 的 polygon 混合绘制。
+YOLOv8 still needs validation in a real library, especially under occlusion, different camera angles, visually similar objects, and changes in lighting. The seat map must keep different camera coordinate systems separate; polygons from different `camera_id` values must not be drawn together.
 
-系统功能方面，当前没有接入真实 API，没有管理员处理闭环，也没有真实 `forecast_30m` 预测模型。当前 Dashboard 在预测缺失时只显示“预测数据暂不可用”，不会伪造预测线或预测数字。
+In terms of system functionality, there is currently no access to real API, no administrator to handle closed loops, and no real `forecast_30m` prediction model. The current Dashboard displays only "no forecast data available for the time being" when forecasting is missing, and does not forge prediction lines or numbers.
 
-## 7. Final Delivery 计划
+## 7. Final Delivery Scheme
 
-下一阶段建议首先补充人工截图和录屏，形成可用于汇报的 evidence。随后需要与图像算法同学确认真实检测 JSON 字段，与数据建设同学确认数据仓库字段和闸机数据格式。如果可以获得合规数据，则逐步替换 mock 数据，校准 YOLO 检测效果，并验证状态机在真实数据上的稳定性。
+The next phase proposes to start by adding manual screens and screens to form a reportable video. Then you need to confirm the true detection of JSON fields with your graphic algorithm students, confirm the data warehouse fields and the entry data formats with your data builders.
 
-如果最终展示确实需要管理员处理闭环，应先设计后端字段和持久化逻辑，再实现操作按钮，避免仅在前端 session 中伪造处理状态。
+If the final display does require the administrator to process the closed loop, the backend field and the durable logic should be designed before the operation buttons are implemented to avoid falsifying the treatment only in the dashboard session.
 
-## 8. 团队分工与贡献说明
+## 8. Description of team division of labour and contribution
 
-当前团队成员包括周煜航、李明泽、朱昱洁。最终报告中的具体贡献需要团队人工确认，不能直接用模板替代真实贡献记录。贡献表模板已整理在 `docs/contribution_table_template.md`。
+The current team members include Yuhang Zhou, Mingze Li, and Yujie Zhu. The specific contribution in the final report will require team communication, which cannot directly replace the actual contribution record with a template. The contribution sheet template is organized at `docs/contribution_table_template.md`.
 
-已知分工方向包括：前端设计与座位状态规则识别、图像识别算法、数据仓库建设。中期报告中应将每位成员的已完成任务与具体文件、文档、截图或测试证据对应起来。
+The division of labour is known to include dashboard design and seating rule recognition, image identification algorithms, data warehouse construction. The midterm report should match each member ' s completed tasks to specific documents, documents, screenshots or test evidence.
 
 ## 9. AI / Tool-use Disclosure
 
-本项目使用 ChatGPT / Codex 辅助项目讨论、PRD 整理、数据申请文档整理、前端重构建议、代码生成、测试生成和中期文档整理。AI 输出经过人工审查、单元测试、编译检查、Streamlit 健康检查、禁止项搜索和功能边界审查。
+This project uses ChatGPT / Codex support project discussion, PRD collation, data application documentation, dashboard restructuring proposal, code generation, test generation, and midterm documentation. AI output is manually reviewed, cell testing, compiler check, Streamlit health check, forbidden item search and functional boundary review.
 
-团队对最终提交内容的正确性、安全性和原创性负责，不把 AI 输出直接当作未经验证的事实。完整 disclosure 草稿见 `docs/ai_tool_use_disclosure.md`。
+The team is responsible for the correctness, security and originality of the final submission and does not consider the AI output as an unverified fact. The complete draft is available at `docs/ai_tool_use_disclosure.md`.

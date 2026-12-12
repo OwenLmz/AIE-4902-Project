@@ -1,5 +1,5 @@
--- Smart Campus 模拟数据导入文件
--- 运行前请先执行 library_schema_fixed.sql 建好表
+-- Smart Campus simulation data import
+-- Create the tables with library_schema_v2.sql before importing
 USE smart_campus;
 
 -- ── gate_log ──────────────────────────────────────
