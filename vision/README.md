@@ -1,6 +1,6 @@
 # Library Seat System: Vision Pipeline
 
-This module turns YOLO detections from images, video, or an RTSP stream into per-seat states. It maps detections to seat regions of interest (ROIs), applies occupancy rules, and writes results to Redis, MySQL, and local CSV for the API and dashboard.
+Mingze Li implemented the [vision pipeline](src/pipeline.py) for the [team capstone](../README.md#my-contributions). This module turns YOLOv8n detections from images, video, or an RTSP stream into per-seat states. It maps detections to seat regions of interest (ROIs), applies occupancy rules, and writes results to Redis, MySQL, and local CSV for the API and dashboard.
 
 ## Setup
 
@@ -33,14 +33,34 @@ Run the following commands from `vision/` after setup. Use your own authorized i
 
 The `--image` option remains an alias for `--source`. When using multiple camera configurations, prefix input filenames with the camera ID, for example `CAM-3A_001.jpg`. If you do not have an image or model, use the [repository's simulated-data demo](../README.md#quick-start-with-mock-data) instead.
 
-For a three-image smoke test using documented public samples:
+### Try three public images
+
+Each sample has a different seat layout. The pipeline selects the camera before it reads a directory, so pass one image and its matching camera ID per run. For example, `WEB-S3_free_empty_room.jpg` uses `WEB-S3`.
+
+Run this PowerShell block from `vision/` after setup. It downloads [three sample images](web_samples_sources.md), runs detection locally, and prints the seat record for each image before the next run overwrites the latest output.
 
 ```powershell
-..\.image_algo_venv\Scripts\python.exe scripts\download_web_samples.py
-..\.image_algo_venv\Scripts\python.exe main.py --config web_samples_config.yaml --dry-run --skip-mysql --skip-redis
+$python = "..\.image_algo_venv\Scripts\python.exe"
+& $python scripts\download_web_samples.py
+if ($LASTEXITCODE -ne 0) { throw "Sample download failed." }
+
+$samples = @(
+    "WEB-S3_free_empty_room.jpg"
+    "WEB-S4_suspected_backpack.jpg"
+    "WEB-S5_occupied_student.jpg"
+)
+foreach ($name in $samples) {
+    $camera = $name.Split('_')[0]
+    $image = Join-Path "images\web_test" $name
+    & $python main.py --config web_samples_config.yaml --source $image --camera-id $camera --dry-run --skip-mysql --skip-redis
+    if ($LASTEXITCODE -ne 0) { throw "Vision pipeline failed for $camera." }
+    Import-Csv outputs\web_samples\latest_seat_status.csv | Select-Object camera_id, seat_id, has_person, has_object, status
+}
 ```
 
-The [sample sources](web_samples_sources.md) are provided for reference. The results in `outputs/web_samples/` are a sanity check, not an accuracy benchmark for a campus library. Filtered detections and annotations contain only the person and seat-object classes accepted by the configured thresholds; `latest_raw_detections.json` retains the full model output for debugging.
+Expect one row for each of `WEB-S3`, `WEB-S4`, and `WEB-S5`. These independent snapshots check the detection and mapping steps. They cannot demonstrate 20 minutes of unattended occupancy. The [state tests](tests/test_core.py) cover the timer. In our sample run, the seat with a backpack was initially `occupied` with `has_person=0` and `has_object=1`.
+
+The results under `outputs/web_samples/` include filtered detections of people and belongings and the full model output in `latest_raw_detections.json`. These examples do not measure accuracy in a campus library.
 
 ## Run with MySQL and Redis
 
@@ -102,7 +122,7 @@ Automatic labels are not human ground truth. Review and correct validation and t
 
 ## Tests
 
-Run from `vision/`:
+The 15 automated tests cover detection filtering, ROI matching, timestamp-based transitions, and output compatibility. Run them from `vision/` with the environment you used for setup.
 
 ```bash
 python -m unittest discover -s tests

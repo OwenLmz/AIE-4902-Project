@@ -1,30 +1,33 @@
-# Smart CampusLibrary Seat Management System MVP Technical Note
+# Technical notes for the original seat control prototype
 
-> Historical technical design for the original mock pipeline. See the [final data contract](FINAL_DATA_CONTRACT.md) for current integration fields.
+This midterm design describes the original mock pipeline. See the [application guide](../README.md) for the current demo, the [vision guide](../../vision/README.md) for the camera pipeline, and the [final data contract](FINAL_DATA_CONTRACT.md) for storage formats.
 
-## Install
+## Run the mock pipeline
 
-```bash
-pip install -r requirements.txt
-```
-
-If YOLO is not installed for the time being or there is no real picture, you can run through with the mock data.
-
-## Step 1: Target testing
-
-Mock runs:
+Run the following commands from `library-seat-control-mvp/` in a Python 3.12 virtual environment.
 
 ```bash
-python3 -m src.detection.yolo_detector --mock --output output/detections.json
+python -m pip install -r requirements-api.txt
+python -m src.main --mock
 ```
 
-Real YOLOV8 runs:
+The prototype generates example detections, maps them to seats, updates seat states, and computes the current crowd level. To simulate a 20-minute interval, run `python -m src.main --mock --interval-minutes 20`. The prototype may carry forward the previous status from `output/seat_status.json`.
+
+## Inspect individual steps
+
+### 1. Detect people and belongings
 
 ```bash
-python3 -m src.detection.yolo_detector --image path/to/library.jpg --model yolov8n.pt --output output/detections.json
+python -m src.detection.yolo_detector --mock --output output/detections.json
 ```
 
-Example of output:
+With Ultralytics and OpenCV installed, the original detector also accepts a local image and model.
+
+```bash
+python -m src.detection.yolo_detector --image path/to/library.jpg --model yolov8n.pt --output output/detections.json
+```
+
+Sample detections
 
 ```json
 {
@@ -36,80 +39,41 @@ Example of output:
 }
 ```
 
-## Step 2: seat map
+### 2. Map detections to seats
+
+A detection matches a seat if the bounding box center lies inside the seat polygon or the box overlaps the seat region sufficiently.
 
 ```bash
-python3 -m src.seat_mapping.mapper \
-  --seats src/data/seats.json \
-  --detections output/detections.json \
-  --output output/mapped_seats.json
+python -m src.seat_mapping.mapper --seats src/data/seats.json --detections output/detections.json --output output/mapped_seats.json
 ```
 
-Rule: The test box centre point falls into the seat polygon, or the test box overlaps sufficiently with the seat ROI, i.e. the test is considered to belong to the seat.
-
-## Step 3: Status machine
+### 3. Update seat states
 
 ```bash
-python3 -m src.state_machine.rules \
-  --mapped output/mapped_seats.json \
-  --previous output/seat_status.json \
-  --interval-minutes 5 \
-  --output output/seat_status.json
+python -m src.state_machine.rules --mapped output/mapped_seats.json --previous output/seat_status.json --interval-minutes 5 --output output/seat_status.json
 ```
 
-Status rules:
+The original prototype accumulates minutes between observations. The final [vision module](../../vision/src/state.py) uses timestamps.
 
-- People: `OCCUPIED`, unattended belongings cumulatively zero.
-- Unattended belongings and cumulatively less than 20 minutes: `POSSIBLY_OCCUPIED`.
-- Unattended belongings and cumulatively greater than or equal to 20 minutes: `SUSPICIOUS`.
-- No person or belongings: `FREE`.
+| Observation | Mock state | Corresponding storage value |
+| --- | --- | --- |
+| No person or belongings | `FREE` | `free` |
+| Person present, timer reset | `OCCUPIED` | `occupied` |
+| Belongings only, under 20 minutes | `POSSIBLY_OCCUPIED` | `occupied` |
+| Belongings only, at least 20 minutes | `SUSPICIOUS` | `suspected` |
 
-## Step 4:Dashboard
+### 4. Calculate occupancy
 
 ```bash
-streamlit run src/dashboard/app.py
+python -m src.utils.crowding --gate-flow src/data/gate_flow.csv --capacity 220 --output output/crowd_status.json
 ```
 
-Dashboard reads:
+The crowd level is `low` below 40% capacity, `medium` from 40% to just under 75%, and `high` at 75% or above.
 
-- `output/seat_status.json`
-- `output/crowd_status.json`
-
-Page default of 5 seconds to refresh.
-
-## Step 5: ccupancy statistics
+### 5. View the dashboard
 
 ```bash
-python3 -m src.utils.crowding \
-  --gate-flow src/data/gate_flow.csv \
-  --capacity 220 \
-  --output output/crowd_status.json
+python -m streamlit run streamlit_app.py
 ```
 
-Congested level:
-
-- Usage < 40%: `low`
-- Usage rate < 75%: `medium`
-- Remaining: `high`
-
-## One-inch full link.
-
-```bash
-python3 -m src.main --mock
-```
-
-To demonstrate the 20 minute rule, you can run:
-
-```bash
-python3 -m src.main --mock --interval-minutes 20
-```
-
-## Field differences from existing integration notess
-
-The current MVP uses the uppercase state of the requirement. To connect the existing Redis/ MySQL documents, the following mapping can be made:
-
-- `FREE` -> `free`
-- `OCCUPIED` -> `occupied`
-- `POSSIBLY_OCCUPIED` -> `occupied`
-- `SUSPICIOUS` -> `suspected`
-
+The dashboard reads `output/seat_status.json` and `output/crowd_status.json`. Enabling automatic refresh reloads the data every five seconds.

@@ -1,17 +1,20 @@
-# Contribution Table Template
+# Team contributions
 
-This template was prepared for the midterm report. The activities below are examples based on the proposed division of work, not confirmed assignments or statements of individual contributions. The team must verify each contribution before submitting the report.
+This record replaces the tentative assignments in the midterm planning template. It describes the work each team member carried out for the AIE4902 capstone in June and July 2026.
 
-| Member | Role | Possible work to record (unconfirmed) | Examples of supporting evidence | Follow-up |
-|---|---|---|---|---|
-| Yuhang Zhou | Pending team confirmation | Image recognition, YOLOv8 research, detection output format, and model testing | `src/detection/yolo_detector.py`, research notes, sample outputs, screenshots, or run results | Confirm detection JSON fields with the dashboard and data teams, evaluate the model, and prepare evidence for the final demo |
-| Mingze Li | Pending team confirmation | Data warehouse design, data requests, entry-gate fields, and mock data preparation | Data requests, field definitions, `src/data/gate_flow.csv`, or a warehouse design draft | Verify what can be shared, adapt the mock data, and gather data evidence for the final delivery |
-| Yujie Zhu | Pending team confirmation | UI design, seat status rules, Streamlit dashboard, UI audit, and state machine validation | `src/dashboard/`, `ui-audit.md`, `ui-refactor-plan.md`, `docs/frontend_acceptance_report.md`, screenshots, or test results | Finish screenshots and video, verify fields with the algorithm and data teams, and prepare evidence for the final demo |
-| Course staff and mentors | Guidance | Requirements, compliance, technical direction, and presentation feedback | Course feedback, meeting notes, and revision suggestions | Adjust the final scope based on midterm feedback |
+| Team member | Responsibility | Selected work |
+| --- | --- | --- |
+| **Mingze Li** | **Computer vision and image recognition (YOLOv8n)** | [Image, video, and RTSP input](../../vision/src/input_sources.py), [detection](../../vision/src/detector.py), [seat-level ROI mapping](../../vision/src/pipeline.py), [timestamp-based state transitions](../../vision/src/state.py), and [storage adapters](../../vision/src/storage.py) |
+| **Yuhang Zhou** | Frontend and visualization | [Streamlit dashboard](../src/dashboard/app.py), [student and administrator views](../src/dashboard/components.py), [seat map](../src/dashboard/seat_layout.py), and [dashboard tests](../tests/test_dashboard_components.py) |
+| **Yujie Zhu** | Data engineering | [MySQL schemas](../../data-engineering/schema/), [simulated gate and seat data](../../data-engineering/data-generator/), and [SQL import scripts](../../data-engineering/data-import/) |
 
-## How to complete the table
+## Vision experiments and verification
 
-- Record only completed work. Link to a file, screenshot, or test result where possible.
-- Do not assign generated output to a member as their own independent work.
-- Mark jointly completed work as such and identify each person's actual role.
-- Confirm permission before including evidence involving real data, cameras, entry gates, or model weights.
+Mingze Li prepared images and video frames for training, compared GPU fine-tuning runs with the original YOLOv8n, and retained the original model with separate confidence thresholds for people and belongings. The vision pipeline writes seat states to CSV, Redis, and MySQL and exports detection results as JSON.
+
+- [Dataset preparation](../../vision/scripts/prepare_dataset.py) and [training code](../../vision/scripts/train_model.py)
+- [Model comparison and limitations](../../vision/evaluation/FINAL_TRAINING_REPORT.md)
+- [15 automated tests](../../vision/tests/test_core.py) for filtering, ROI matching, state transitions, timing, and output compatibility
+- [Initial image recognition module](https://github.com/OwenLmz/AIE-4902-Project/commit/3a99c0963f3a6235e0b8217e414146b32df7c948) and [final seat recognition pipeline](https://github.com/OwenLmz/AIE-4902-Project/commit/043850871e6b842bf0bdca0aa5d45bd9a780f2e9)
+
+The [acceptance record](../../FINAL_ACCEPTANCE.md) describes the checks the team completed and which live services remained untested. For the team's midterm development process, see the [tool-use disclosure](ai_tool_use_disclosure.md) and the [vision module's tool-use record](../midterm_report_latex/sections/09_ai_tool_use_disclosure.tex).

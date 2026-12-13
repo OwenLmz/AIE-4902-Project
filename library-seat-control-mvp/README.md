@@ -1,6 +1,6 @@
 # Smart Campus Library Seat Control: Application
 
-This application is the API, seat-mapping, and Streamlit dashboard part of an AIE-4902 team course project. The camera-processing and training code lives in [the vision module](../vision/).
+This directory contains the FastAPI service, a Streamlit dashboard, and a mock pipeline for the AIE4902 capstone. The [vision module](../vision/) handles camera input and model training.
 
 ```text
 Image / video / RTSP → YOLO → seat regions → timed seat states
@@ -15,7 +15,7 @@ From the repository root, use Python 3.12 and run:
 cd library-seat-control-mvp
 python -m pip install -r requirements-api.txt
 python -m src.main --mock
-python -m streamlit run src/dashboard/app.py
+python -m streamlit run streamlit_app.py
 ```
 
 Open [http://localhost:8501](http://localhost:8501). The dashboard defaults to local JSON when no data source is configured. If you already have a local `.env` file that selects a different source, set `DASHBOARD_DATA_SOURCE=json` first. The demonstration does not require camera access, model weights, MySQL, or Redis. The mock command refreshes files under `output/` and may carry forward elapsed time from previous runs. Tests use separate fixtures.
@@ -67,4 +67,4 @@ This is a course prototype, not a production deployment. We tested with sample i
 
 The dashboard does not display camera frames, names, student IDs, card numbers, detection confidence, or raw polygon coordinates. Never commit actual surveillance recordings, personal records, model weights, credentials, private configuration, or real entry-gate logs. Use approved training material only.
 
-Midterm deliverables: [frontend acceptance report](docs/frontend_acceptance_report.md), [evidence package](docs/midterm_evidence_package.md), and [Git safety checklist](docs/git_safety_checklist.md).
+See the [team responsibilities](docs/contribution_table_template.md), [operations handbook](docs/HANDBOOK.md), and [midterm archive](docs/README.md#midterm-archive).

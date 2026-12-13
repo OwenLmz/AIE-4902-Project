@@ -1,26 +1,17 @@
-# AIE 4902 Midterm Report LaTeX Project
+# Midterm report working files
 
-This folder is a collaborative LaTeX project for the team midterm report.
+This is the team’s LaTeX draft from the midterm. Generic member labels, incomplete sections, and empty cells reflect the state of the template at that point. The [team contribution record](../docs/contribution_table_template.md) identifies the final responsibilities, and the [acceptance record](../../FINAL_ACCEPTANCE.md) reports the final test results.
 
-## Files
+| Label in the draft | Team member | Responsibility |
+| --- | --- | --- |
+| Image algorithm member | Mingze Li | YOLOv8n image recognition and seat occupancy |
+| Frontend member | Yuhang Zhou | Streamlit dashboard |
+| Data structure member | Yujie Zhu | Database and simulation |
 
-- `main.tex`: main report entry point.
-- `sections/`: required report sections from the midterm requirements.
-- `appendices/`: contribution and AI-use appendix.
-- `figures/`: put screenshots, architecture diagrams, or evidence images here.
+## Contents
 
-## How teammates should edit
+- [Main document](main.tex) and [report sections](sections/)
+- [Contribution and AI-use appendix](appendices/appendix_contribution_ai_record.tex)
+- [AI and tool-use disclosure](sections/09_ai_tool_use_disclosure.tex)
 
-1. Data structure teammate: fill data structure subsections and contribution rows.
-2. Frontend teammate: fill frontend subsections and contribution rows.
-3. Image algorithm section is already drafted and can be revised if needed.
-4. Add screenshots to `figures/` and reference them from the relevant section.
-5. Keep the final report around 8-12 pages excluding appendices.
-
-## How to share
-
-You can upload this whole folder to Overleaf, or commit it to GitHub and share the repository link with teammates.
-
-## Compile
-
-Compile `main.tex`. If using Overleaf, choose pdfLaTeX first. The template avoids Chinese text in the LaTeX source to keep compilation simple.
+The original report plan called for 8–12 pages plus appendices. To compile the draft, use pdfLaTeX with `main.tex` as the entry point. The original template reserved `figures/` for supporting images.

@@ -1,87 +1,61 @@
-# Manual screenshot and video operating list
+# Midterm screenshot and video checklist
 
-Date: 2026-06-26
+> Historical instructions · 2026-06-26. See the [application README](../../README.md) for the current dashboard and startup command.
 
-The current environment does not generate automatic screenshots. Please do not falsify the screenshots by hand in the local browser.
+The midterm environment did not capture screenshots automatically. The team planned to record the running prototype in a local browser. Use actual captures and leave missing evidence marked as pending.
 
-## 1. Get ready for the screenshot.
+## 1. Prepare the dashboard
 
-1. Start Streadlit:
+From `library-seat-control-mvp/`, start the midterm version of Streamlit.
 
 ```bash
 streamlit run src/dashboard/app.py
 ```
 
-2. The confirmation page displays:
+Check that the page clearly labels the data as simulated and explains that the team uses it to validate the prototype.
 
-```text
-Simulated data, only for prototype authentication
-```
+Before capturing the screen, check that it excludes all of the following.
 
-3. The confirmation page does not show:
+- Original camera images and surveillance screenshots.
+- Names, student IDs, campus card numbers and other personal identifiers.
+- Buttons for confirming a seat violation, marking a false positive or deferring a decision.
+- Unsupported workflow fields such as `processing_status`, `action_result`, `operator` and `admin_note`.
 
-- Original camera images;
-- Real surveillance screenshots;
-- Name;
-- (a) School number;
-- School card number;
-- Personal identity information;
-- Administrator confirms seat holding / mark error / hold-out button;
-- False processing fields such as `processing_status`, `action_result`, `operator` and `admin_note`.
+## 2. Capture the screens
 
-## 2. List of screenshots
-
-Screenshot saver directory:
-
-```text
-docs/evidence/screenshots/
-```
+Save the screenshots under `docs/evidence/screenshots/`.
 
 ### Student view
 
-1. `student_summary.png`: Core indicator areas, including data sources, current population / capacity, vacant seats, crowding levels, future trend indications.
-2. `student_area_overview.png`: floor and regional overview.
-3. `student_seat_layout.png`: Polygon seat layout.
-4. `student_seat_detail.png`: Details of seats.
-5. `student_crowd_trend.png`: trend map of occupancy.
+| Filename | Include in the frame |
+| --- | --- |
+| `student_summary.png` | Data source, current occupancy and capacity, free seat count, crowding level and forecast availability |
+| `student_area_overview.png` | Floor and zone summaries |
+| `student_seat_layout.png` | Polygon seat map |
+| `student_seat_detail.png` | Details of the selected seat (optional) |
+| `student_crowd_trend.png` | Occupancy over time |
 
 ### Administrator view
 
-1. `admin_summary.png`: Management overview.
-2. `admin_anomaly_table.png`: The list of abnormal seats.
-3. `admin_seat_highlight.png`: Unusual seats are highlighted.
-4. `admin_anomaly_detail.png`: Anomalous seat details.
+| Filename | Include in the frame |
+| --- | --- |
+| `admin_summary.png` | Administrator overview |
+| `admin_anomaly_table.png` | List of flagged seats |
+| `admin_seat_highlight.png` | Selected seat highlighted on the map |
+| `admin_anomaly_detail.png` | Details of the flagged seat |
 
-## 3. Video script
+## 3. Record the walkthrough
 
-Suggested screen file name:
+Save the recording as `docs/evidence/dashboard_walkthrough.mp4`.
 
-```text
-docs/evidence/dashboard_walkthrough.mp4
-```
+1. Open the dashboard in the student view. Point out the simulated data notice.
+2. Explain the summary metrics and compare the floor and zone totals.
+3. Choose a floor and zone, show the polygon map and select a seat to inspect its details.
+4. Show how occupancy changes over time.
+5. Switch to the administrator view and summarize the flagged seats.
+6. Select one flagged seat, locate it on the map and open its details.
+7. Explain what data the dashboard displays, how it protects student privacy and which actions administrators can take.
 
-Recording process:
+## 4. Suggested narration
 
-1. Open Dashboard.
-2. Show the student view.
-3. This indicates that it is currently simulad data.
-4. Demonstrate core indicators.
-5. Presentation of regional overviews.
-6. Select the floor/ area.
-7. Displays the Polygon seating chart.
-8. Select the seat to see details.
-9. Show me the occupancy trend.
-10. Switches the administrator view.
-11. Show an unusual overview.
-12. Select an abnormal seat.
-13. Show an abnormally high seat.
-14. Shows the unusual details.
-15. Indicates that no original images are currently displayed, no personal identification is identified, and no administrator processes buttons are used.
-
-## 4. Video-screened mouth tips
-
-This could be expressed as follows:
-
-```text
-The current system is the MVP prototype of the course, Dashboard uses simulad data for validation. The system displays seating status and occupancy trends, does not display the original image of the camera, nor does it recognize names, school numbers or school card numbers. The administrator view currently only supports abnormal viewing and positioning, and does not provide a confirmation Seat holding or miscalculation button.
-```
+> This course prototype uses simulated data to show seat availability and library occupancy over time. The map shows seat outlines without displaying camera images. The dashboard does not identify students by name, student ID or campus card number. Administrators can inspect flagged seats and find them on the map. The prototype does not let them confirm a violation or mark a false positive.

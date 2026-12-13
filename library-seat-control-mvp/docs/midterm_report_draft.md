@@ -1,123 +1,102 @@
-# Smart CampusLibrary Seat Management System Draft report
+# Smart Campus Library Seat Management System
 
-Date: 2026-06-26
+> Historical midterm report draft, June 26, 2026. This document describes the prototype at the midterm review. The [project README](../../README.md#my-contributions) describes the final implementation and the team's division of work.
 
 ## 1. Project overview
 
-The project is oriented towards the Smart Campus scene and aims to build a prototype MVP course “Library Seat Management System”. The project concerns that library seating is limited, but students often have difficulty knowing which seats are really free in time, and that managers are unable to identify long-term unincorporated, sub-holding.
+Students looking for a place to study often cannot tell whether a seat is available until they reach it. A bag on an empty chair also raises a question for library staff. Has someone stepped away briefly, or have the belongings been unattended for a long time?
 
-The current project does not pursue production-level systems, but rather validates a functional data closed ring:
+We built a prototype that connects object detection, seat mapping, time-based rules, and a Streamlit dashboard. The dashboard shows students where to look for seats and gives staff a way to locate seats that may need a closer look.
 
 ```text
-Image or mock detection - >seat state map - > occupancy analysis - > Streamlit dashboard
+Image or mock detections -> seat mapping -> seat states -> Streamlit dashboard
+Simulated gate counts    -> occupancy statistics       -> Streamlit dashboard
 ```
 
-The core of the system is not a stand-alone training model, but connects AI testing, seat space mapping, time-series rules, and dashboard visualization. The current Dashboard validates prototypes using mock / example data, but has not yet accessed the school real camera, the realentry system or the real backend API.
+The midterm demo used sample data. It had no connection to campus cameras, the library's entry gates, or a live backend API.
 
-## 2. Needs and success criteria
+## 2. Requirements and success criteria
 
-The main needs of the student side are to quickly view the seating status of the library, including the current number of people in the library, library capacity, the number of vacant seats, crowding class, an overview of the floor area and seating layout.
+Students need the current headcount, library capacity, free seat count, and crowding level. They should be able to compare floors and zones, then inspect a seat map for the area they choose.
 
-The administrator ' s end is currently positioned as the View and Position base version. The main requirements are to look at the temporarily unavailable seat holding, to locate the Polygon seating chart following the selection of the abnormal seating to the appropriate floor, area and camera view, and to see the basis of the test, such as whether a person is detected, objects are detected, duration of unattended belongings and last update time.
+Staff need to locate a flagged seat and understand what triggered the flag. Selecting a seat should open the map for its floor, zone, and camera. The details should show whether the detector found a person or belongings, how long the belongings have been unattended, and when the record was last updated.
 
-At the current stage, it is clear that the administrator's confirmation of Seat holding, marking error, suspense, operating logs and processing states will not be achieved, as these functions require real back-end fields and durable design support. In order to avoid misleading, this MVP does not falsify these treatments in Dashboard.
+The administrator view is read-only. Confirming a suspected case, marking a false positive, or deferring a decision would require persistent records and an action log. The prototype leaves those actions out.
 
-The criteria for success at this stage include:
+We used the following criteria for the midterm review.
 
-- Dashboard can run;
-- Both the student view and the administrator's view can be displayed;
-- Data enters the page by unifying `data_provider.py`;
-- Do not show meaningless indicators, random business data, false processing status and sensitive information;
-- Automatic testing, compilation and examination of Streamlit ' s health pass;
-- Midterm experience can be traced back to code, document, test or screenshot.
+- Both dashboard views load and use the same data provider.
+- Each displayed metric can be traced to an input or a documented calculation.
+- The dashboard identifies simulated data, flags missing inputs, and keeps personal information out of both views.
+- Unit tests, compilation checks, and the Streamlit health check pass.
+- Each claim in the report has supporting code, documentation, test results, or a captured example.
 
-## 3. Technical route and system architecture
+## 3. Architecture and data flow
 
-The project uses a MVP technical route dominated by Python. The test layer uses YOLOv8/mock tests, seat mapping uses `seat_id + polygon`, seat status determination uses a rule-state machine, Occupancy uses simulation data or Crowd JSON, dashboard displays use Streamlit.
+The Python application reads YOLOv8 detections or built-in examples. The mapper associates bounding boxes with seat polygons. The state machine then uses the presence of people and belongings and the previous seat record to determine each seat's status. A separate calculation estimates library occupancy from simulated gate counts.
 
-The current project structure is as follows:
+| Directory | Responsibility |
+| --- | --- |
+| `src/detection/` | YOLOv8 inference and mock detections |
+| `src/seat_mapping/` | Matching detections to seat IDs |
+| `src/state_machine/` | Seat status and unattended time |
+| `src/utils/` | File I/O and occupancy statistics |
+| `src/dashboard/` | Data validation, layouts, and Streamlit views |
+| `tests/` | Automated checks |
+| `docs/` | Requirements, design notes, and midterm evidence |
 
-- `src/detection/`: detection logic, supporting YOLOv8 and mock output;
-- `src/seat_mapping/`: seat map logic;
-- `src/state_machine/`: seat state machine;
-- `src/utils/`: IO and Occupancy statistics;
-- `src/dashboard/`:Streamlit Dashboard;
-- `tests/`: Automatic testing;
-- `docs/`: PRD, technical note, acceptance and midterm report.
+The dashboard reads `output/seat_status.json`, `output/crowd_status.json`, and `src/data/seats.json` through `src/dashboard/data_provider.py`. Seat polygons use camera-specific image coordinates. To keep those coordinates meaningful, the dashboard draws a separate map for each combination of floor, zone, and camera ID.
 
-On the data stream, the results will be sent to JSON, which will then be mapped by the seat. The status machine will output the seat status according to information such as "Is there an item ", "unatended belongings ". Dashboard will read `output/seat_status.json`, `output/crowd_status.json` and `src/data/seats.json` by `data_provider.py` and then send it to the page assembly for presentation.
+## 4. Implementation at midterm
 
-The seating layout is drawn using Polygon. Because of the different image coordinates of different cameras, it is currently being rendered in `floor + zone + camera_id` groups to avoid forced consolidation of the polygon of different cameras into the same system.
+### 4.1 Requirements and design
 
-## 4. Current Completed Tasks
+The [product requirements](PRD.md) and [technical notes](TECH.md) document the goals, exclusions, status rules, and steps for running the prototype.
 
-### 4.1 PRD and Technical Documents
+### 4.2 Data provider
 
-The project has resulted in a MVP PRD and a technical description that identifies the project objectives, non-targets, status rules and operating modalities. Corresponding evidence includes `docs/PRD.md` and `docs/TECH.md`.
+The provider normalizes several field names used by earlier versions of the pipeline. For example, it accepts both `object_unattended_minutes` and `suspect_duration` for unattended time, and both `latest.total_in_library` and `current_num` for headcount. It returns `errors` and `warnings` so the dashboard can distinguish missing or invalid data from a measured value of zero.
 
-### 4.2 Data Compatibility Layer
+### 4.3 Student view
 
-The Dashboard Data Harmonization Layer is located at `src/dashboard/data_provider.py`. The module is responsible for reading seat status, occupancy status and seat layout data, and for harmonizing field models. It supports old field compatibility, such as `object_unattended_minutes`, `suspect_duration`, `latest.total_in_library` and `current_num`. It also returns `errors` and `warnings` to avoid displaying misleading default values on pages when data is missing or abnormal.
+Students can check when the data was updated, compare floors and zones, filter the map, preview the seat list, and view occupancy trends. The student view omits `has_person`, `has_object`, `unattended_minutes`, raw polygon coordinates, and identifying information.
 
-### 4.3 Student View
+### 4.4 Administrator view
 
-The student view has achieved data source status, core indicators, floor and regional overviews, floor / regional screening, Polygon seating layout, occupancy trend chart and seating list preview. The student side shows only meaningful information for students and does not show `has_person`, `has_object`, `unattended_minutes`, polygon original coordinates or personal identity information.
+Staff can review summary counts, select a flagged seat, and inspect its location and detection details. The list includes only `SUSPICIOUS` and `POSSIBLY_OCCUPIED` seats. It puts suspicious cases first, then sorts by the longest unattended time and the most recent update.
 
-### 4.4 Administrator View
+The dashboard does not invent records for `processing_status`, `action_result`, `operator`, or `admin_note`.
 
-The administrator view has achieved basic viewing and positioning capability. The current page includes the administrator status area, management overview, abnormal seating list, abnormal seating selection, Polygon Highlight Positioning Chart and abnormal seating details. The abnormal list contains only `POSSIBLY_OCCUPIED` and `SUSPICIOUS` and updates the order of preference according to priority given to maintained sea holding, unattended priorities for longer periods of time and updates.
+### 4.5 Seat maps
 
-The administrator view does not contain operational buttons to confirm Seat holding, mark miscalculation, suspension, etc., nor does it generate false fields such as `processing_status`, `action_result`, `operator`, `admin_note`.
+The renderer in `src/dashboard/seat_layout.py` checks that each polygon has at least three valid points, escapes external text before inserting it into HTML, and fits the drawing to an SVG `viewBox`. Color and text indicate seat status. Users see neither camera footage nor raw coordinates.
 
-### 4.5 Polygon Seat Layout
+### 4.6 Tests
 
-Polygon's seat layout is generated by `src/dashboard/seat_layout.py`. The module verifies that polygon contains at least three valid coordinates, transposes the external text to HTML, uses the SVG `viewBox` automatic alignment range and expresses the seating status in colour and text. The page does not display original video of the camera or the original polygon coordinates.
+The 50 midterm tests covered field compatibility, crowding thresholds, invalid capacity, missing files, malformed JSON, polygon merging, camera grouping, unknown statuses, student summaries, and the counts and ordering of flagged seats.
 
-### 4.6 Testing and acceptance
+## 5. Evidence and evaluation
 
-The current project has 50 tests covering data field compatibility, crowded level boundaries, invalid capacity, non-existent files, JSON damage, polygon merger, different `camera_id` subgroups, unknown status, student-end overview, administrator anomaly statistics and sequencing logic.
+The [final midterm check](final_midterm_check.md) records successful unit tests, compilation, and a Streamlit health check. Supporting materials include the [dashboard acceptance report](frontend_acceptance_report.md), [evidence package](midterm_evidence_package.md), [Git safety checklist](git_safety_checklist.md), application README, and tests. The original checklist also referenced a separate administrator-view check, `step3a-verification.md`, which is absent from this checkout.
 
-The dashboard acceptance report is at `docs/frontend_acceptance_report.md` and the evidence package at `docs/midterm_evidence_package.md`.
+The planned screen recording starts with student metrics, the area overview, the seat map, and the occupancy trend. It then follows a flagged seat from the administrator summary to the highlighted map and detection details. Screenshots and the recording still required manual capture at the time of the review.
 
-## 5. Evidence and the assessment
+## 6. Risks and limitations
 
-Current audience includes:
+Sample data cannot establish how well the system works in a real library. Camera and gate data require authorization and appropriate privacy controls. Detection still needs evaluation under occlusion, changes in lighting, different camera angles, and visually similar objects.
 
-- PRD:`docs/PRD.md`
-- Technical Note: `docs/TECH.md`
-- Dashboard Receiving and Inspection Report: `docs/frontend_acceptance_report.md`
-- Step 3A Administrator View Validation: `step3a-verification.md`
-- Mine experience package: `docs/midterm_evidence_package.md`
-- README:`README.md`
-- Automatic test: `tests/`
-- Git security check: `docs/git_safety_checklist.md`
+There was no live API, persistent administrator workflow, or validated 30-minute forecasting model at midterm. When `forecast_30m` was missing, the dashboard displayed a message that no forecast was available.
 
-The final results of the midterm check are recorded at `docs/final_midterm_check.md`. Current tests, compilations, and Streamlit health checks are passed.
+## 7. Next steps proposed at midterm
 
-The screenshot should cover the core student-end indicators, the regional overview, the Polygon seating layout, the occupancy trend, as well as the administrator-side management overview, the anomaly list, the high-lighted positioning and unusual details. The screen should display the full Dashboard operating process from the student view to the administrator's view and indicate that the current system does not display original images, does not identify individuals, and does not provide administrator processing buttons.
+Capture the demo, agree on the detection JSON fields with the vision team, and confirm the warehouse schema and gate data format. If the final demo requires staff to act on a flagged seat, define the backend fields, persistence rules, and action log before adding controls to the dashboard.
 
-## 6. Challenges, risks and constraints
+## 8. Team contributions
 
-The greatest limitation is that the data are still mock/ example data that do not represent the real library environment. School real cameras and entry Gates data relate to privacy, data access and security boundaries, and need to be accessed or used in compliance.
+At midterm, the team planned to document each member's work with code, tests, or screenshots. The [contribution record](contribution_table_template.md) now reflects the confirmed division of work. Mingze Li was responsible for computer vision and YOLOv8n, Yuhang Zhou for the Streamlit dashboard, and Yujie Zhu for data engineering, database design, and simulation.
 
-YOLOv8 still needs validation in a real library, especially under occlusion, different camera angles, visually similar objects, and changes in lighting. The seat map must keep different camera coordinate systems separate; polygons from different `camera_id` values must not be drawn together.
+## 9. AI and tool use
 
-In terms of system functionality, there is currently no access to real API, no administrator to handle closed loops, and no real `forecast_30m` prediction model. The current Dashboard displays only "no forecast data available for the time being" when forecasting is missing, and does not forge prediction lines or numbers.
+The team used ChatGPT and Codex to discuss requirements, organize the product requirements and data requests, propose dashboard changes, generate code and tests, and draft midterm materials. We reviewed the outputs, ran unit tests and compilation checks, checked the Streamlit service, searched for prohibited content, and verified that the report described only the features implemented at that stage.
 
-## 7. Final Delivery Scheme
-
-The next phase proposes to start by adding manual screens and screens to form a reportable video. Then you need to confirm the true detection of JSON fields with your graphic algorithm students, confirm the data warehouse fields and the entry data formats with your data builders.
-
-If the final display does require the administrator to process the closed loop, the backend field and the durable logic should be designed before the operation buttons are implemented to avoid falsifying the treatment only in the dashboard session.
-
-## 8. Description of team division of labour and contribution
-
-The current team members include Yuhang Zhou, Mingze Li, and Yujie Zhu. The specific contribution in the final report will require team communication, which cannot directly replace the actual contribution record with a template. The contribution sheet template is organized at `docs/contribution_table_template.md`.
-
-The division of labour is known to include dashboard design and seating rule recognition, image identification algorithms, data warehouse construction. The midterm report should match each member ' s completed tasks to specific documents, documents, screenshots or test evidence.
-
-## 9. AI / Tool-use Disclosure
-
-This project uses ChatGPT / Codex support project discussion, PRD collation, data application documentation, dashboard restructuring proposal, code generation, test generation, and midterm documentation. AI output is manually reviewed, cell testing, compiler check, Streamlit health check, forbidden item search and functional boundary review.
-
-The team is responsible for the correctness, security and originality of the final submission and does not consider the AI output as an unverified fact. The complete draft is available at `docs/ai_tool_use_disclosure.md`.
+The team remains responsible for the correctness, security, and originality of its submission. AI output alone is insufficient evidence for a project claim. See the [midterm tool-use disclosure](ai_tool_use_disclosure.md).

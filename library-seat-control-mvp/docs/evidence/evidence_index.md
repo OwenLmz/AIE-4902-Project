@@ -1,82 +1,72 @@
-# Evidence Index
+# Midterm evidence index
 
-Date: 2026-06-26
+> Historical record · 2026-06-26. See the [application README](../../README.md) for the current implementation and setup instructions.
 
-This index is used to link the chapter of the Midterm report, code files, test results, screenshots and video evidence.
+This index maps report chapters to the material available at the midterm review. Paths in code spans are relative to `library-seat-control-mvp/`. Sections 4 and 5 list the captures still needed at the time of the review.
 
-## 1. Document evidence available
+## 1. Project documents
 
-| Evidence | Path | Corresponding report chapter | Annotations |
+| Document | Path or reference | Chapters | What it covers |
 | --- | --- | --- | --- |
-| PRD | `docs/PRD.md` | 1, 2, 4 | Project objectives, scope, acceptance and inspection criteria |
-| Technical Note | `docs/TECH.md` | 3, 4, 5 | Technical route, mode of operation |
-| Data request / integration instructions | `Smart Campus Data Request (internal, not included)`, `INTEGRATION.md` | 1, 6, 7 | Data needs and integration background, need toteam submission |
-| UI Audit | `ui-audit.md` | 4, 5 | Identifying and improving the basis of the dashboard problem |
-| UI Reconstruction Scheme | `ui-refactor-plan.md` | 4, 7 | dashboard reframe scope and step-by-step implementation plan |
-| Administrator View Validation | `step3a-verification.md` | 4, 5 | Step 3A admin view-by-line validation |
-| Dashboard receiving and inspection report | `docs/frontend_acceptance_report.md` | 5, 6 | Current dashboard acceptance results |
-| Midterm evidence package | `docs/midterm_evidence_package.md` | 5, 7 | Recommendations for modular evidence, screenshots and videos |
-| Git security check | `docs/git_safety_checklist.md` | 5, 6 | Pre-submission sensitive document examination |
-| README | `README.md` | 3, 4, 5 | Project description, mode of operation, privacy boundaries |
-| AI Usage declaration | `docs/ai_tool_use_disclosure.md` | 9 | AI / tool-use disclosure |
+| Product requirements | `docs/PRD.md` | 1, 2, 4 | Goals, scope and acceptance criteria |
+| Technical notes | `docs/TECH.md` | 3, 4, 5 | Design and instructions for running the prototype |
+| Data request and integration notes | `Smart Campus Data Request` (internal, omitted from this repository), `INTEGRATION.md` | 1, 6, 7 | Data needs and integration plans for the team submission |
+| UI audit | `ui-audit.md` | 4, 5 | Dashboard issues and suggested improvements |
+| UI refactoring plan | `ui-refactor-plan.md` | 4, 7 | Scope and implementation sequence |
+| Administrator view checks | `step3a-verification.md` (referenced at midterm, absent from this checkout) | 4, 5 | Individual checks for Step 3A |
+| [Dashboard acceptance report](../frontend_acceptance_report.md) | `docs/frontend_acceptance_report.md` | 5, 6 | Results of the midterm review |
+| [Midterm evidence package](../midterm_evidence_package.md) | `docs/midterm_evidence_package.md` | 5, 7 | Suggested evidence for each module, including screenshots and video |
+| Git checklist | `docs/git_safety_checklist.md` | 5, 6 | Review of sensitive files before submission |
+| Application guide | `README.md` | 3, 4, 5 | Project overview, setup and privacy limits |
+| [AI and tool use](../ai_tool_use_disclosure.md) | `docs/ai_tool_use_disclosure.md` | 9 | Tools used by the team and how the team checked the results |
 
-## 2. There's evidence of code.
+## 2. Implementation
 
-| Evidence | Path | Corresponding report chapter | Annotations |
+| Component | Path | Chapters | What to look for |
 | --- | --- | --- | --- |
-| Dashboard entrance | `src/dashboard/app.py` | 3, 4 | Page title, tabs, automatic refreshing, data loading |
-| Data Harmonization Layer | `src/dashboard/data_provider.py` | 3, 4, 5 | Field Compatibility, Verifying, Errors and Warnings |
-| Status Files & Colours | `src/dashboard/styles.py` | 3, 4 | Status Chinese name, congestion level |
-| Page Component | `src/dashboard/components.py` | 3, 4, 5 | Student view, administrator view, overview and trends |
-| Polygon Seat Chart | `src/dashboard/seat_layout.py` | 3, 4, 5 | SVG seatchart, camera_id Grouping, Highlight |
-| Test Layer | `src/detection/yolo_detector.py` | 3, 4 | YOLO / mock testing |
-| Seating Map | `src/seat_mapping/mapper.py` | 3, 4 | Detect frame to Seat_id map |
-| Status machine | `src/state_machine/rules.py` | 3, 4 | Seating status rules |
-| ccupancy statistics | `src/utils/crowding.py` | 3, 4 | crowd baseline |
-| Test Directory | `tests/` | 5 | Automatic testing of evidence |
+| Dashboard entry point | `src/dashboard/app.py` | 3, 4 | Page title, tabs, refresh controls and data loading |
+| Data provider | `src/dashboard/data_provider.py` | 3, 4, 5 | Field mapping, validation, errors and warnings |
+| Labels and colors | `src/dashboard/styles.py` | 3, 4 | Chinese seat status labels and crowding levels |
+| Page components | `src/dashboard/components.py` | 3, 4, 5 | Student and administrator views, summaries and trends |
+| Seat layout | `src/dashboard/seat_layout.py` | 3, 4, 5 | SVG polygons, grouping by `camera_id` and seat highlighting |
+| Detection | `src/detection/yolo_detector.py` | 3, 4 | YOLO and mock detections |
+| Seat mapping | `src/seat_mapping/mapper.py` | 3, 4 | Matching detection boxes to seat IDs |
+| State machine | `src/state_machine/rules.py` | 3, 4 | Seat status rules |
+| Occupancy estimates | `src/utils/crowding.py` | 3, 4 | Baseline crowding calculation |
+| Tests | `tests/` | 5 | Automated checks |
 
-## 3. There's test evidence available.
+## 3. Recorded checks
 
-| Checkpoint | Command | Current Results | Corresponding report chapter |
+| Check | Command | Midterm result | Chapter |
 | --- | --- | --- | --- |
-| unittest | `python3 -m unittest discover` | Passed, 50 testes. | 5 |
-| py_compile | `python3 -m py_compile src/dashboard/app.py src/dashboard/data_provider.py src/dashboard/components.py src/dashboard/styles.py src/dashboard/seat_layout.py` | Pass. | 5 |
-| Streamlit Health Examination | `curl -I http://localhost:8501` | `HTTP/1.1 200 OK` | 5 |
+| Unit tests | `python3 -m unittest discover` | All 50 tests passed | 5 |
+| Compilation | `python3 -m py_compile src/dashboard/app.py src/dashboard/data_provider.py src/dashboard/components.py src/dashboard/styles.py src/dashboard/seat_layout.py` | Passed | 5 |
+| Streamlit health check | `curl -I http://localhost:8501` | `HTTP/1.1 200 OK` | 5 |
 
-For the final record, see `docs/final_midterm_check.md`.
+The [final midterm check](../final_midterm_check.md) records the command outputs.
 
-## 4. To be supplemented by manual
+## 4. Planned screenshots
 
-Screenshot saver directory:
+The team planned to save the following Chapter 5 screenshots in `docs/evidence/screenshots/`.
 
-`docs/evidence/screenshots/`
+| Filename | Content |
+| --- | --- |
+| `student_summary.png` | Data source and headline metrics in the student view |
+| `student_area_overview.png` | Floor and zone summaries |
+| `student_seat_layout.png` | Polygon seat map |
+| `student_crowd_trend.png` | Occupancy trend |
+| `student_seat_detail.png` | Optional student view of a single seat |
+| `admin_summary.png` | Administrator overview |
+| `admin_anomaly_table.png` | List of flagged seats |
+| `admin_seat_highlight.png` | Selected seat highlighted on the map |
+| `admin_anomaly_detail.png` | Details of the flagged seat |
 
-| Filename | Contents | Corresponding report chapter |
-| --- | --- | --- |
-| `student_summary.png` | Student data sources and core indicators | 5 |
-| `student_area_overview.png` | Floor and regional overviews | 5 |
-| `student_seat_layout.png` | Polygon Seat Layout | 5 |
-| `student_crowd_trend.png` | Occupancy trends | 5 |
-| `admin_summary.png` | Management overview | 5 |
-| `admin_anomaly_table.png` | Unusual list of seats | 5 |
-| `admin_seat_highlight.png` | Altruistic seating Highlight | 5 |
-| `admin_anomaly_detail.png` | Unusual seating details | 5 |
+## 5. Planned walkthrough
 
-Optional additions:
+Chapter 5 also called for a recording of the student and administrator views, `docs/evidence/dashboard_walkthrough.mp4`. The [capture checklist](manual_capture_checklist.md) describes the sequence.
 
-- `student_seat_detail.png`: Student seating details.
+## 6. Handling evidence
 
-## 5. To be supplemented by a manual
-
-| Filename | Contents | Corresponding report chapter |
-| --- | --- | --- |
-| `dashboard_walkthrough.mp4` | Full Dashboard process for student view to administrator view | 5 |
-
-The screen script is available at `docs/evidence/manual_capture_checklist.md`.
-
-## 6. Evidence Use Alarm
-
-- Do not describe mock data as real production data.
-- Do not claim to have access to the real school system.
-- Do not submit or display original video images, authentic entries records, personal identity information, keys or model weights.
-- The contribution forms require team preparation before they are placed in the final report.
+- Label all mock data as simulated. The prototype had no live connection to campus systems.
+- Exclude raw camera footage, real entry logs, personal identifiers, credentials and model weights from the evidence package.
+- Verify individual contributions with the team before including them in the final report.

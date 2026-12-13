@@ -1,254 +1,129 @@
-# Midterm Report Outline
+# Library Seat Management System — Midterm Report Outline
 
-This outline is used to organize the curriculum midterm report. The report should make it clear that the current project is the MVP prototype of the curriculum, that Dashboard uses mock/ illustrative data and has not yet been connected to the school real system.
+> Historical midterm planning document. The outline covers the mock-data prototype. See the [project README](../../README.md#my-contributions) for the final scope and team contributions.
 
-## 1. Project Overview and Problem Statement
+## 1. Problem and scope
 
-### 1.1 Project background
+Open with the distinction between an empty seat and a seat where someone has left belongings. Explain why manual inspections alone make it hard to estimate how long a seat has been unattended.
 
-- There is a strain on the library ' s self-study seating resources.
-- Traditional manual inspections have made it difficult to detect long-term issues such as the holding of empty seats in time.
-- The Smart Campus scenario allows for the establishment of an interpretable seating status management prototype in combination with image recognition, seat mapping and a rule-state machine.
+| Stakeholder | Question to address |
+| --- | --- |
+| Students | Where can I find a free seat, and how crowded is each area? |
+| Library staff | Which seats merit an in-person check, and where are they? |
+| Data engineering team | Which gate records, warehouse fields, and access permissions are needed? |
+| Vision team | Which objects can the detector recognize, and how do camera angles affect seat mapping? |
+| Course instructors and mentors | What did the team implement, how did it verify the results, and what limits apply to the data? |
 
-### 1.2 Users and stakeholders
+Define the midterm scope as an end-to-end demonstration with simulated data. Live campus integrations, a production API, deployment, and high-concurrency services fall outside this milestone.
 
-- Students: Wish to quickly view the availability of vacant seats and regional overcrowding.
-- Librarian: Wants to locate unusual seats to assist on-site patrols.
-- Data-building member: responsible for follow-up data fields, entry data, warehouse structure.
-- Image Algorithms: Responsible for the detection of models, field identification and camera perspective.
-- Course teacher / mentor: Focus on project scope, technical route, achievement of evidence and ethical boundaries.
+## 2. Requirements and success criteria
 
-### 1.3 Core pain points
+### Student view
 
-- The empty seat is invisible with the seat holding.
-- Itemsseat holding lacked an explanatory basis for judgement.
-- Different camera coordinates cannot be combined directly.
-- Data requests and privacy borders affect the progress of real system access.
+- Identify the data source and the last update time.
+- Show headcount, capacity, free seats, and crowding level.
+- Summarize availability by floor and zone, with a separate map for each camera.
+- Keep detection details, source images, and personal information out of the student view.
 
-### 1.4 Project scope
+### Administrator view
 
-- Current stage focus end to end of MVP.
-- Core link: test results - > seat map - > status machine - > Dashboard.
-- No production-level access systems, real API, high co-operation services or real deployment.
+- Count and list seats marked `POSSIBLY_OCCUPIED` or `SUSPICIOUS`.
+- Select a seat and locate it on the correct floor, zone, and camera map.
+- Show the person and object flags and the time belongings have been unattended.
+- Explain why staff actions and persistent case records were deferred.
 
-## 2. Requirements and Success Criteria
+### Acceptance criteria
 
-### 2.1 Student demand
+The Streamlit application should run locally with JSON and CSV files. Both views should read seat, crowd, and layout data from the same provider. Check field compatibility, malformed inputs, grouping by camera, and the ordering of flagged seats. Record the test and compilation results and identify the evidence behind each metric. Label simulated values and omit unsupported forecasts.
 
-- View data sources and updates.
-- Read the current number of people, capacity, number of vacant seats and overcrowding levels in the library.
-- View the floor/ regional overview.
-- Seat layouts are viewed from the point of view of floor, region, camera.
-- No test details, original images or personal identity information are displayed.
+## 3. Technical approach
 
-### 2.2 Admin-end needs
-
-- View the abnormal seat count.
-- See the list of seats `POSSIBLY_OCCUPIED` and `SUSPICIOUS`.
-- Select an abnormal seat to position the corresponding `floor + zone + camera_id` layout.
-- Check the basis of the tests, e.g., if there is a person, if there is anything, and if the duration of the tests is unattended.
-- The Administrator Operator buttons and processing rings are not implemented at this stage.
-
-### 2.3 Non-functional requirements
-
-- Use Python / Streamlit / JSON / CSV to keep MVP simple to run.
-- Do not rely on complex backends and databases.
-- It does not forge real data, it does not forge predictions, it does not display personal identity information.
-- Tests cover field compatibility, anomaly data, polygon grouping and administrator abnormal sorting.
-
-### 2.4 Success indicators
-
-- Can run Dashboard.
-- You can display the student view and the administrator view.
-- You can read seating, occupancy and layout data from the Unified Data Layer.
-- It can be checked through automatic testing and compilation.
-- Can provide retroactive access.
-
-## 3. Technical Approach and Architecture
-
-### 3.1 General technical route
-
-- Python as the core development language.
-- YOLOv8 / mock Detects as level detection.
-- Polygon ROI as SeatMapping Layer.
-- The rule-state machine is the core of the seating status judgement.
-- CSV / JSON as MVP data carrier.
-- Streamlit as dashboard Dashboard.
-
-### 3.2 Data flows
+### Data flow
 
 ```text
-image/mock detection
+Image or mock detections
   -> detections.json
   -> seat mapping
   -> mapped_seats.json
-  -> state machine
+  -> seat state machine
   -> seat_status.json
   -> data_provider.py
-  -> Streamlit Dashboard
-```
+  -> Streamlit dashboard
 
-ccupancy link:
-
-```text
-gate_flow.csv/mock crowd data
+Simulated gate_flow.csv
+  -> occupancy calculation
   -> crowd_status.json
   -> data_provider.py
-  -> crowd metrics and trend chart
+  -> occupancy metrics and trend chart
 ```
 
-### 3.3 YOLO / CV identification link
+### Detection and seat mapping
 
-- Target categories include people, school bags, computers, books, water cups, etc.
-- The current MVP supports the mock detection output and also maintains the YOLOv8 call entrance.
-- Midterm does not claim to have completed training in or on-line deployment of a real environmental model.
+Describe the YOLOv8 inference entry point and the mock detections used for the demonstration. Target classes include people, backpacks, laptops, books, cups, and bottles. Each `seat_id` identifies a seat with a polygonal region of interest. Keep polygons grouped by `floor`, `zone`, and `camera_id` because cameras have different coordinate systems.
 
-### 3.4 Polygon seat mapping
+### Seat state rules
 
-- Use only `seat_id` for each seat.
-- Each seat has a polygon/ ROI.
-- The coordinates are grouped by `floor + zone + camera_id`.
-- Different `camera_id` polygon does not mix drawing.
+| Midterm state | Condition |
+| --- | --- |
+| `FREE` | No person or belongings detected |
+| `OCCUPIED` | A person is present, regardless of belongings |
+| `POSSIBLY_OCCUPIED` | Belongings are present without a person for less than 20 minutes |
+| `SUSPICIOUS` | Belongings have remained unattended for at least 20 minutes |
 
-### 3.5 Status machines
+The dashboard can also represent a seat that is out of service as `UNAVAILABLE`. The four detection rules above describe the original mock pipeline.
 
-- `FREE`: no person or belongings.
-- `OCCUPIED`: There's someone.
-- `POSSIBLY_OCCUPIED`: There is nothing but a threshold.
-- `SUSPICIOUS`: Nothing lasts long enough to reach the rule threshold.
-- `UNAVAILABLE`: No seats available.
+### Occupancy and presentation
 
-### 3.6 ccupancy analysis
+Use simulated gate counts or the resulting crowd JSON to show headcount, capacity, crowding level, and historical trends. If `forecast_30m` is missing, explain that no forecast is available.
 
-- Current use of simulated entry dates/crowd JSON.
-- Output of current population, capacity, crowding levels, historical trends.
-- There is no real `forecast_30m` display of “projected data not available for the time being”.
+| Dashboard file | Role |
+| --- | --- |
+| `app.py` | Page structure |
+| `data_provider.py` | Input validation and field compatibility |
+| `components.py` | Student and administrator views |
+| `seat_layout.py` | SVG seat maps |
+| `styles.py` | Status labels and colors |
 
-### 3.7 Streamlit Dashboard
+Explain why the team chose Python. It supports YOLOv8, OpenCV, and data processing in one environment. Streamlit and local files made it possible to demonstrate the workflow before adding a database, a Java service, microservices, or live gate access.
 
-- `app.py` Responsible for page organization.
-- `data_provider.py` is responsible for data reading, compatibility and validation.
-- `components.py` is responsible for student viewing and administrator viewing.
-- `seat_layout.py` is responsible for the SVG / polygon seating chart.
-- `styles.py` is responsible for status files and colours.
+## 4. Work completed by midterm
 
-### 3.8 Why is the current MVP using Python
+| Deliverable | Evidence and details to discuss |
+| --- | --- |
+| Product requirements | [PRD](PRD.md) covering scope, exclusions, and acceptance criteria |
+| Data requests | [Integration notes](../INTEGRATION.md) and the internal Smart Campus data request. Obtain permission before sharing the internal document. |
+| Technical design | [Technical notes](TECH.md) covering the mock pipeline and model interface |
+| Data provider | Compatible fields, separate errors and warnings, and layout metadata used to fill in polygons and missing camera IDs |
+| Student view | Data source, key counts, area summaries, seat maps, and occupancy trends |
+| Administrator view | Read-only review and location of flagged seats |
+| Seat maps | Camera-specific groups, automatic SVG scaling, and escaped labels. The dashboard omits source images. |
+| Tests | 50 midterm tests covering the provider, crowding boundaries, SVG rendering, student summaries, and administrator logic |
+| Documentation | Application README, dashboard acceptance report, demonstration plan, and [Git safety checklist](git_safety_checklist.md) |
 
-- Eco-compatibility with YOLOv8, OpenCV, Data Processing.
-- Streadlit can quickly form a demonstration of Dashboard.
-- JSON / CSV reduces data dependence and facilitates the course mitterm presentation.
-- Avoiding premature introduction of Java, micro-services, access systems and database complexity.
+## 5. Evidence and evaluation
 
-## 4. Progress and Implemented Work
+- Capture both views using the [manual capture checklist](evidence/manual_capture_checklist.md). Distinguish planned screenshots from files actually collected.
+- Report the results of `python3 -m unittest discover` from the [midterm verification record](final_midterm_check.md).
+- Use the [dashboard acceptance report](frontend_acceptance_report.md) to explain how to reproduce the seat map, area summary, occupancy trend, and flagged-seat lookup.
+- Describe the OpenCV and YOLOv8 approach and the available inference interface. At midterm, the mock-data demonstration provided no evidence of completed model training or live deployment.
 
-### 4.1 PRD
+## 6. Risks and limitations
 
-- MVP objectives, scope, non-targets and acceptance criteria have been developed.
-- Evidence: `docs/PRD.md`.
+Approval for campus data remained uncertain. Camera images require privacy safeguards, and sample data cannot establish how well YOLOv8 generalizes to a real library. Camera coordinates must remain separate. The prototype lacked a live API, persistent staff actions, and a validated 30-minute forecast.
 
-### 4.2 Data requests
+## 7. Proposed work before final delivery
 
-- There is a data request / integration class document.
-- Evidence: `Smart Campus Data Request (internal, not included)`, `INTEGRATION.md`.
-- Prior to submission, confirmation is required as to whether inclusion in the warehouse or annex to the report is permitted.
+1. Obtain authorized data or approved de-identified examples.
+2. Replace mock detections with model outputs and evaluate whether training or calibration improves detection.
+3. Confirm the gate data format and test with real or representative inputs.
+4. Decide whether a 30-minute forecast is feasible and what evidence would support it.
+5. If staff actions are required, specify backend fields and persistence rules first.
+6. Rehearse the demo and prepare screenshots, a video, and presentation notes.
 
-### 4.3 Technical survey
+## 8. Team contributions
 
-- A technical description has been developed.
-- Evidence: `docs/TECH.md`.
+Use the [contribution record](contribution_table_template.md) to connect each member's work to commits, tests, and documentation. The confirmed responsibilities were computer vision and YOLOv8n (Mingze Li), the Streamlit dashboard (Yuhang Zhou), and data engineering, database design, and simulation (Yujie Zhu). Acknowledge instructor and mentor guidance on scope, data access, and technical choices separately.
 
-### 4.4 Data Compatibility Layer
+## 9. AI and tool use
 
-- Achieved `data_provider.py`.
-- Supports field compatibility, error and warning, polygon merge, `camera_id` completion.
-
-### 4.5 Student View
-
-- Status of data, core indicators, regional overviews, seating layouts and occupancy trends achieved.
-
-### 4.6 Administrator View
-
-- Basic viewing and positioning capabilities have been achieved.
-- Do not perform administrator operation buttons and fake processing.
-
-### 4.7 Polygon Seat Chart
-
-- Grouped by `floor + zone + camera_id`.
-- SVG `viewBox` has been used to adapt to the coordinates range.
-- External text has been transposed and no original camera images are displayed.
-
-### 4.8 Tests
-
-- There are already 50 examples.
-- Covers data compatibility, Crowd boundary, polygon, secure SVG, student view aggregation, administrator anomaly logic.
-
-### 4.9 README and acceptance documents
-
-- Updated README.
-- A Dashboard acceptance report, video package and Git security check list have been generated.
-
-## 5. Evidence and Evaluation
-
-### 5.1 Interceptive evidence
-
-- The student end and administrator end screen are to be supplemented manually.
-- For the list, see `docs/evidence/manual_capture_checklist.md`.
-
-### 5.2 Test results
-
-- `python3 -m unittest discover`
-- The current results are recorded at `docs/final_midterm_check.md`.
-
-### 5.3 Dashboard Receiving and Inspection Report
-
-- Evidence: `docs/frontend_acceptance_report.md`.
-
-### 5.4 OpenCV baseline / technical survey findings
-
-- OpenCV / YOLOv8 is reserved for the current technical route.
-- The midterm report should be carefully described as “technology route and MVP interface ready” and does not claim to have completed real model training.
-
-### 5.5 Current MVP Effects
-
-- Can run Streamlit Dashboard.
-- The seating status, regional overview, polygon layout, occupancy trends and ad hoc location of managers have been demonstrated.
-- The current effect is based on mock/ example data.
-
-## 6. Challenges, Risks, and Limitations
-
-- Uncertainties in data requests.
-- Camera images relate to privacy and data compliance.
-- mock data does not represent real business distribution.
-- Could not close temporary folder: %s
-- No administrator handles closed loops.
-- No real `forecast_30m`.
-- The generalization capacity of the YOLO model in the real library environment still needs to be validated.
-- Different camera coordinates need to be strictly isolated by `camera_id`.
-
-## 7. Plan to Final Delivery
-
-- Obtain compliance data or confirm available de-sensitization examples.
-- Replace the mock test results with a real test output.
-- Training, calibration or assessment of the effectiveness of YOLO testing.
-- Access to real or near-real entry data.
-- Whether or not to achieve `forecast_30m` and avoid falsifying forecasts.
-- Determines whether to be an administrator to handle the closed loop or, if so, to define the backend field.
-- Prepare final Demo screenshots, videos and speeches.
-
-## 8. Team Roles and Individual Contributions
-
-The following structure could be used in the report, but the final content would have to be a team review:
-
-- Yuhang Zhou: Specific roles and deliverables to be identified.
-- Mingze Li: Specific roles and deliverables to be identified.
-- Yujie Zhu: Specific roles and deliverables to be identified.
-- Course teacher/ mentor support: demand boundaries, data compliance and technical route guidance.
-
-The contribution sheet template is available at `docs/contribution_table_template.md`.
-
-## 9. AI / Tool-use Disclosure
-
-- Use ChatGPT / Codex to discuss, document, code generation, test generation, and dashboard restructuring proposals.
-- AI Output has been manually reviewed, cell tested, compiled and examined, health check and forbidden item search.
-- Team does not consider AI output directly as unverified fact.
-- A draft of the disclosure is available at `docs/ai_tool_use_disclosure.md`.
+Document how the team used ChatGPT and Codex for planning, documentation, code and test generation, and dashboard redesign proposals. Describe the manual review, unit tests, compilation checks, Streamlit health check, and searches for prohibited content. Verify each claim independently. Refer to the [midterm tool-use disclosure](ai_tool_use_disclosure.md) for details.
